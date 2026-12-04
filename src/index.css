@@ -2,53 +2,40 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* Colours are HSL triplets, consumed through tailwind.config.ts. */
 
 @layer base {
   :root {
-    /* Code/Terminal Theme - Dark Mode Default */
-    --background: 240 10% 4%;
-    --foreground: 180 100% 90%;
+    --background: 240 6% 4%;
+    --foreground: 40 12% 92%;
 
-    --card: 240 8% 8%;
-    --card-foreground: 180 100% 90%;
+    --card: 240 5% 7%;
+    --card-foreground: 40 12% 92%;
 
-    --popover: 240 8% 8%;
-    --popover-foreground: 180 100% 90%;
+    --popover: 240 5% 7%;
+    --popover-foreground: 40 12% 92%;
 
-    --primary: 180 100% 50%;
-    --primary-foreground: 240 10% 4%;
+    /* The one accent colour. Use sparingly: links, small labels, focus. */
+    --primary: 36 90% 62%;
+    --primary-foreground: 240 6% 4%;
 
-    --secondary: 280 60% 60%;
-    --secondary-foreground: 240 10% 4%;
+    --secondary: 240 4% 12%;
+    --secondary-foreground: 40 12% 92%;
 
-    --muted: 240 8% 15%;
-    --muted-foreground: 180 20% 60%;
+    --muted: 240 4% 12%;
+    --muted-foreground: 240 4% 62%;
 
-    --accent: 160 100% 45%;
-    --accent-foreground: 240 10% 4%;
+    --accent: 240 4% 12%;
+    --accent-foreground: 40 12% 92%;
 
     --destructive: 0 70% 50%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 180 30% 20%;
-    --input: 180 30% 20%;
-    --ring: 180 100% 50%;
+    --border: 240 4% 16%;
+    --input: 240 4% 16%;
+    --ring: 36 90% 62%;
 
-    --radius: 0.25rem;
-
-    /* Code syntax colors */
-    --code-comment: 180 20% 50%;
-    --code-keyword: 280 80% 70%;
-    --code-string: 160 80% 60%;
-    --code-function: 200 80% 65%;
-    --code-number: 40 90% 60%;
-
-    /* Glow effects */
-    --glow-primary: 180 100% 50%;
-    --glow-secondary: 280 60% 60%;
+    --radius: 0.5rem;
   }
 }
 
@@ -57,17 +44,19 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+
   body {
-    @apply bg-background text-foreground;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    @apply bg-background text-foreground font-sans antialiased;
   }
 
-  /* Monospace for code-like elements */
-  .font-mono {
-    font-family: 'Fira Code', 'Consolas', 'Monaco', monospace;
+  ::selection {
+    background: hsl(var(--primary) / 0.3);
   }
 
-  /* Custom scrollbar */
   ::-webkit-scrollbar {
     width: 10px;
   }
@@ -77,27 +66,35 @@ All colors MUST be HSL.
   }
 
   ::-webkit-scrollbar-thumb {
-    background: hsl(var(--primary) / 0.5);
+    background: hsl(var(--border));
     border-radius: 5px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--primary));
+    background: hsl(var(--muted-foreground) / 0.5);
   }
 }
 
-@layer utilities {
-  .text-glow {
-    text-shadow: 0 0 10px hsl(var(--glow-primary) / 0.5),
-                 0 0 20px hsl(var(--glow-primary) / 0.3);
+@layer components {
+  /* Soft, slowly breathing glow placed behind a section. */
+  .orb {
+    @apply pointer-events-none absolute rounded-full animate-breathe;
+    filter: blur(90px);
   }
 
-  .border-glow {
-    box-shadow: 0 0 10px hsl(var(--glow-primary) / 0.3),
-                inset 0 0 10px hsl(var(--glow-primary) / 0.1);
+  .chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-border bg-background/60 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.15em] text-muted-foreground backdrop-blur sm:text-xs;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 
-  .code-block {
-    @apply bg-card border border-primary/30 rounded-sm p-4 font-mono text-sm;
+  .animate-breathe,
+  .animate-marquee,
+  .animate-ping {
+    animation: none;
   }
 }

@@ -47,17 +47,11 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        code: {
-          comment: "hsl(var(--code-comment))",
-          keyword: "hsl(var(--code-keyword))",
-          string: "hsl(var(--code-string))",
-          function: "hsl(var(--code-function))",
-          number: "hsl(var(--code-number))",
-        },
       },
       fontFamily: {
-        mono: ['Fira Code', 'Consolas', 'Monaco', 'monospace'],
-        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+        sans: ['Geist', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        mono: ['"Geist Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
+        display: ['"Cabinet Grotesk"', 'Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       borderRadius: {
         lg: "var(--radius)",
@@ -81,17 +75,13 @@ export default {
           "0%": { transform: "translateX(-100%)", opacity: "0" },
           "100%": { transform: "translateX(0)", opacity: "1" },
         },
-        "glow-pulse": {
-          "0%, 100%": { boxShadow: "0 0 5px hsl(var(--glow-primary) / 0.5)" },
-          "50%": { boxShadow: "0 0 20px hsl(var(--glow-primary) / 0.8)" },
+        breathe: {
+          "0%, 100%": { opacity: "0.35", transform: "scale(1)" },
+          "50%": { opacity: "0.6", transform: "scale(1.12)" },
         },
-        "typing": {
-          "0%": { width: "0" },
-          "100%": { width: "100%" },
-        },
-        "blink": {
-          "0%, 100%": { opacity: "1" },
-          "50%": { opacity: "0" },
+        marquee: {
+          from: { transform: "translateX(0)" },
+          to: { transform: "translateX(-50%)" },
         },
       },
       animation: {
@@ -99,9 +89,8 @@ export default {
         "accordion-up": "accordion-up 0.2s ease-out",
         "fade-in": "fade-in 0.5s ease-out",
         "slide-in": "slide-in 0.5s ease-out",
-        "glow-pulse": "glow-pulse 2s ease-in-out infinite",
-        "typing": "typing 3.5s steps(40) 1s 1 normal both",
-        "blink": "blink 1s step-end infinite",
+        breathe: "breathe 9s ease-in-out infinite",
+        marquee: "marquee 40s linear infinite",
       },
     },
   },

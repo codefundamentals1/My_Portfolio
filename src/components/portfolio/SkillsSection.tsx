@@ -1,143 +1,67 @@
-import { Card } from "@/components/ui/card";
+import { Stagger, StaggerItem } from "@/components/motion/Reveal";
+import { SectionHeading } from "./SectionHeading";
+
+const skills = [
+  { category: "Languages", items: ["JavaScript", "Java", "C++", "Python"] },
+  { category: "Frontend", items: ["React", "Redux", "Tailwind CSS", "HTML", "CSS"] },
+  { category: "Backend", items: ["Node.js", "Express", "REST APIs", "Microservices"] },
+  { category: "Databases", items: ["MySQL", "MongoDB", "MSSQL", "SQLite"] },
+  { category: "Tools", items: ["Git", "Postman", "VS Code"] },
+  { category: "Concepts", items: ["OOP", "Design patterns", "System design", "DSA"] },
+];
+
+const all = skills.flatMap((s) => s.items);
+const rowA = all.slice(0, Math.ceil(all.length / 2));
+const rowB = all.slice(Math.ceil(all.length / 2));
+
+/** An endless strip. The content is doubled so the -50% loop is seamless. */
+const Marquee = ({ items, reverse = false }: { items: string[]; reverse?: boolean }) => (
+  <div className="group flex overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
+    <div
+      className={`flex shrink-0 animate-marquee gap-3 pr-3 group-hover:[animation-play-state:paused] ${
+        reverse ? "[animation-direction:reverse]" : ""
+      }`}
+    >
+      {[...items, ...items].map((item, i) => (
+        <span
+          key={i}
+          aria-hidden={i >= items.length}
+          className="whitespace-nowrap rounded-full border border-border bg-card/60 px-5 py-2.5 font-display text-lg font-bold text-foreground/80 backdrop-blur md:text-xl"
+        >
+          {item}
+        </span>
+      ))}
+    </div>
+  </div>
+);
 
 export const SkillsSection = () => {
-  const skills = [
-    {
-      category: "Programming Languages",
-      items: ["JavaScript (ES6+)", "Java", "C++", "Python"],
-      color: "primary",
-    },
-    {
-      category: "Frontend",
-      items: ["React.js", "Tailwind CSS", "HTML5", "CSS3", "Redux"],
-      color: "accent",
-    },
-    {
-      category: "Backend",
-      items: [
-        "Node.js",
-        "Express.js",
-        "REST APIs",
-        "Microservices",
-        "Axios / API",
-      ],
-      color: "secondary",
-    },
-    {
-      category: "Databases",
-      items: ["MySQL", "MongoDB", "MSSQL"],
-      color: "primary",
-    },
-    {
-      category: "Tools",
-      items: ["Git", "VS Code", "Postman"],
-      color: "accent",
-    },
-    {
-      category: "concepts",
-      items: [
-        "OOP",
-        "Design Patterns",
-        "Scalable Systems Design",
-        "DSA",
-      ],
-      color: "secondary",
-    },
-  ];
-
   return (
-    <section id="skills" className="py-20 px-4 bg-card/30">
-      <div className="container mx-auto w-[80%]">
-        <div className="mb-12 animate-fade-in">
-          <h2 className="text-4xl md:text-5xl font-bold font-mono mb-4">
-            <span className="text-primary/50">{"// "}</span>
-            <span className="text-primary">Skills</span>
-            <span className="text-muted-foreground">.stack</span>
-          </h2>
-          <div className="w-20 h-1 bg-primary"></div>
-        </div>
-
-        <div className="grid md:grid-cols-3 gap-6">
-          {skills.map((skillSet, index) => (
-            <Card
-              key={index}
-              className="bg-card border-primary/20 p-6 hover:border-primary/40 transition-all animate-fade-in hover:border-glow"
-              style={{ animationDelay: `${index * 0.1}s` }}
-            >
-              <h3 className="font-mono text-xl font-semibold mb-4 text-primary">
-                <span className="text-muted-foreground">{"<"}</span>
-                {skillSet.category}
-                <span className="text-muted-foreground">{" />"}</span>
-              </h3>
-              <div className="space-y-3">
-                {skillSet.items.map((skill, skillIndex) => (
-                  <div key={skillIndex} className="flex items-center gap-3">
-                    <div className="w-2 h-2 bg-primary rounded-full"></div>
-                    <span className="text-muted-foreground font-mono text-sm">
-                      {skill}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          ))}
-        </div>
-        <div className="mt-12 code-block animate-fade-in">
-          <pre className="text-xs md:text-sm overflow-x-auto">
-            <code>
-              <span className="text-code-keyword">const</span>{" "}
-              <span className="text-code-function">techStack</span> = {"{"}
-              {"\n  "}
-              <span className="text-foreground">languages</span>: [
-              <span className="text-code-string">"JavaScript"</span>,{" "}
-              <span className="text-code-string">"Java"</span>,{" "}
-              <span className="text-code-string">"C++"</span>
-              <span className="text-code-string">"Python"</span>
-              ],
-              {"\n  "}
-              <span className="text-foreground">Web Dev</span>: [
-              <span className="text-code-string">"MERN"</span>,{" "}
-              <span className="text-code-string">"Node.js"</span>,{" "}
-              <span className="text-code-string">"axios api "</span>,{" "}
-              <span className="text-code-string">"Micro services"</span>, ],
-              {"\n  "}
-              <span className="text-foreground">frontend</span>: [
-              <span className="text-code-string">"React.js"</span>,{" "}
-              <span className="text-code-string">"TailwindCSS"</span>,{" "}
-              <span className="text-code-string">"HTML5"</span>,{" "}
-              <span className="text-code-string">"CSS3"</span>
-              ],
-              {"\n  "}
-              <span className="text-foreground">backend</span>: [
-              <span className="text-code-string">"Node.js"</span>,{" "}
-              <span className="text-code-string">"Express.js"</span>,{" "}
-              <span className="text-code-string">"REST APIs"</span>
-              ],
-              {"\n  "}
-              <span className="text-foreground">databases</span>: [
-              <span className="text-code-string">"MySQL"</span>,{" "}
-              <span className="text-code-string">"MongoDB"</span>,{" "}
-              <span className="text-code-string">"Redis"</span>
-              ],
-              {"\n  "}
-              <span className="text-foreground">tools</span>: [
-              <span className="text-code-string">"Git"</span>,{" "}
-              <span className="text-code-string">"Postman"</span>,{" "}
-              <span className="text-code-string">"VS Code"</span>
-              ],
-              {"\n  "}
-              <span className="text-foreground">concepts</span>: [
-              <span className="text-code-string">"OOP"</span>,{" "}
-              <span className="text-code-string">"System Design"</span>,{" "}
-              <span className="text-code-string">"DSA"</span>,{" "}
-              <span className="text-code-string">"Scalable Systems"</span>
-              ],
-              {"\n  "}
-              {"};"}
-            </code>
-          </pre>
-        </div>
+    <section id="skills" className="relative px-5 py-20 sm:px-6 md:py-28">
+      <div className="relative mx-auto max-w-5xl">
+        <SectionHeading index="04" label="Skills" title="What I work with." />
       </div>
+
+      <div className="relative -mx-5 mb-12 space-y-3 sm:-mx-6 md:mb-16">
+        <Marquee items={rowA} />
+        <Marquee items={rowB} reverse />
+      </div>
+
+      <Stagger
+        as="div"
+        className="relative mx-auto grid max-w-5xl gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        gap={0.08}
+      >
+        {skills.map((group) => (
+          <StaggerItem
+            key={group.category}
+            className="rounded-2xl border border-border bg-card/60 p-5 backdrop-blur sm:p-6"
+          >
+            <p className="mb-3 font-mono text-xs uppercase tracking-[0.2em] text-primary">{group.category}</p>
+            <p className="leading-relaxed text-foreground">{group.items.join(", ")}</p>
+          </StaggerItem>
+        ))}
+      </Stagger>
     </section>
   );
 };

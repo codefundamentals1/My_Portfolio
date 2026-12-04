@@ -1,151 +1,139 @@
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Card } from "@/components/ui/card";
-import { Mail, MapPin, Phone } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail } from "lucide-react";
+import { BlurText, Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
+import { links } from "./links";
 
-export const ContactSection = () => {
-  const { toast } = useToast();
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
-  });
+const channels = [
+  { label: "GitHub", value: "codefundamentals1", href: links.github, icon: Github },
+  { label: "LinkedIn", value: "anish-raja", href: links.linkedin, icon: Linkedin },
+];
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    toast({
-      title: "Message Sent!",
-      description: "Thanks for reaching out. I'll get back to you soon.",
-    });
-    setFormData({ name: "", email: "", message: "" });
+const timeFormat = new Intl.DateTimeFormat("en-IN", {
+  hour: "2-digit",
+  minute: "2-digit",
+  second: "2-digit",
+  hour12: false,
+  timeZone: "Asia/Kolkata",
+});
+
+/** Current time in India, ticking every second. */
+const useIndiaTime = () => {
+  const [now, setNow] = useState(() => timeFormat.format(new Date()));
+  useEffect(() => {
+    const id = setInterval(() => setNow(timeFormat.format(new Date())), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+};
+
+const CopyEmail = () => {
+  const [copied, setCopied] = useState(false);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(links.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = `mailto:${links.email}`;
+    }
   };
 
-  const contactInfo = [
-    { icon: Mail, label: "Email", value: "anishr888999@gmail.com" },
-    { icon: Phone, label: "Phone", value: "+91 9929xxxxxx" },
-    { icon: MapPin, label: "Location", value: "Dharwad , Karnataka" },
-  ];
+  return (
+    <button
+      type="button"
+      onClick={copy}
+      className="inline-flex items-center gap-2 rounded-full border border-border px-5 py-3 text-sm text-foreground transition-colors hover:border-muted-foreground/50"
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={copied ? "done" : "copy"}
+          className="inline-flex items-center gap-2"
+          initial={{ opacity: 0, y: 6, filter: "blur(4px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          exit={{ opacity: 0, y: -6, filter: "blur(4px)" }}
+          transition={{ duration: 0.2 }}
+        >
+          {copied ? <Check size={16} className="text-primary" /> : <Copy size={16} />}
+          {copied ? "Copied" : "Copy email"}
+        </motion.span>
+      </AnimatePresence>
+    </button>
+  );
+};
+
+export const ContactSection = () => {
+  const time = useIndiaTime();
 
   return (
-    <section id="contact" className="py-20 px-4 bg-card/30">
-      <div className="container mx-auto max-w-6xl">
-        <div className="mb-12 animate-fade-in">
-          <h2 className="text-4xl md:text-5xl font-bold font-mono mb-4">
-            <span className="text-primary/50">{"// "}</span>
-            <span className="text-primary">Get</span>
-            <span className="text-muted-foreground">.inTouch()</span>
-          </h2>
-          <div className="w-20 h-1 bg-primary"></div>
-        </div>
+    <section id="contact" className="relative overflow-hidden px-5 pb-10 pt-20 sm:px-6 md:pb-12 md:pt-28">
+      <div aria-hidden="true" className="orb left-1/2 top-24 h-96 w-96 -translate-x-1/2 bg-primary/25" />
 
-        <div className="grid md:grid-cols-2 gap-8">
-          <div className="animate-fade-in">
-            <p className="text-muted-foreground mb-8 leading-relaxed">
-              I'm always interested in hearing about new projects and opportunities. 
-              Whether you have a question or just want to say hi, feel free to reach out!
-            </p>
+      <div className="relative mx-auto max-w-5xl text-center">
+        <Reveal>
+          <p className="mb-5 font-mono text-xs uppercase tracking-[0.25em] text-muted-foreground">
+            <span className="text-primary">05</span>
+            <span className="mx-2 text-border">/</span>
+            Contact
+          </p>
+        </Reveal>
 
-            <div className="space-y-4 mb-8">
-              {contactInfo.map((info, index) => (
-                <Card
-                  key={index}
-                  className="bg-card border-primary/20 p-4 hover:border-primary/40 transition-all"
-                >
-                  <div className="flex items-center gap-4">
-                    <div className="bg-primary/10 p-3 rounded">
-                      <info.icon className="text-primary" size={20} />
-                    </div>
-                    <div>
-                      <p className="text-xs text-muted-foreground font-mono">{info.label}</p>
-                      <p className="text-foreground font-mono">{info.value}</p>
-                    </div>
-                  </div>
-                </Card>
-              ))}
-            </div>
+        <h2 className="font-display text-5xl font-extrabold leading-[0.95] tracking-tight text-foreground sm:text-6xl md:text-8xl">
+          <BlurText text="Let's build" className="block" delay={0.1} />
+          <BlurText text="something." className="block text-muted-foreground" delay={0.3} />
+        </h2>
 
-            <div className="code-block">
-              <pre className="text-xs md:text-sm">
-                <code>
-                  <span className="text-code-keyword">function</span> <span className="text-code-function">sendMessage</span>() {"{"}
-                  {"\n  "}
-                  <span className="text-code-comment">// Fill the form →</span>
-                  {"\n  "}
-                  <span className="text-code-keyword">return</span> <span className="text-code-string">"Let's collaborate!"</span>;
-                  {"\n}"}
-                </code>
-              </pre>
-            </div>
-          </div>
+        <Reveal delay={0.3}>
+          <p className="mx-auto mt-8 max-w-lg leading-relaxed text-muted-foreground sm:text-lg">
+            Whether it's a role, a project or a question about something I've built, email is the
+            quickest way to reach me.
+          </p>
+        </Reveal>
 
-          <Card className="bg-card border-primary/20 p-6 animate-fade-in">
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="font-mono text-sm text-muted-foreground mb-2 block">
-                  <span className="text-primary/50">{"// "}</span>Your Name
-                </label>
-                <Input
-                  type="text"
-                  required
-                  value={formData.name}
-                  onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                  className="bg-background border-primary/30 focus:border-primary font-mono"
-                  placeholder="John Doe"
-                />
-              </div>
+        <Reveal delay={0.4} className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <a
+            href={`mailto:${links.email}`}
+            className="group inline-flex max-w-full items-center gap-2 rounded-full bg-foreground px-6 py-3 text-sm font-medium text-background transition-transform hover:scale-[1.03] sm:text-base"
+          >
+            <Mail size={18} />
+            <span className="truncate">{links.email}</span>
+            <ArrowUpRight size={16} className="shrink-0 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </a>
+          <CopyEmail />
+        </Reveal>
 
-              <div>
-                <label className="font-mono text-sm text-muted-foreground mb-2 block">
-                  <span className="text-primary/50">{"// "}</span>Email Address
-                </label>
-                <Input
-                  type="email"
-                  required
-                  value={formData.email}
-                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  className="bg-background border-primary/30 focus:border-primary font-mono"
-                  placeholder="john@example.com"
-                />
-              </div>
-
-              <div>
-                <label className="font-mono text-sm text-muted-foreground mb-2 block">
-                  <span className="text-primary/50">{"// "}</span>Message
-                </label>
-                <Textarea
-                  required
-                  value={formData.message}
-                  onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  className="bg-background border-primary/30 focus:border-primary font-mono min-h-32"
-                  placeholder="Tell me about your project..."
-                />
-              </div>
-
-              <Button
-                type="submit"
-                className="w-full bg-primary text-primary-foreground hover:bg-primary/90 font-mono border-glow"
+        <Stagger className="mx-auto mt-12 grid max-w-xl gap-3 sm:grid-cols-2" gap={0.1} delay={0.2}>
+          {channels.map((c) => (
+            <StaggerItem key={c.label}>
+              <a
+                href={c.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-3 rounded-2xl border border-border bg-card/60 p-4 text-left backdrop-blur transition-colors hover:border-muted-foreground/40"
               >
-                <Mail className="mr-2" size={18} />
-                Send Message
-              </Button>
-            </form>
-          </Card>
-        </div>
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-secondary text-foreground">
+                  <c.icon size={18} />
+                </span>
+                <span className="flex-1">
+                  <span className="block text-xs text-muted-foreground">{c.label}</span>
+                  <span className="text-sm text-foreground">{c.value}</span>
+                </span>
+                <ArrowUpRight size={16} className="text-muted-foreground" />
+              </a>
+            </StaggerItem>
+          ))}
+        </Stagger>
 
-        <div className="mt-12 text-center animate-fade-in">
-          <p className="text-muted-foreground font-mono text-sm">
-            <span className="text-primary/50"></span>
-Built with ❤️ by Anish Raja             
-          </p>
-          <p className="text-muted-foreground font-mono text-sm">
-            <span className="text-primary/50"></span>
-          © Anish raja all right reserved
-             
-          </p>
-        </div>
+        <footer className="mt-20 flex flex-col items-center justify-between gap-3 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row md:mt-28">
+          <span>
+            © {new Date().getFullYear()} Anish Raja
+          </span>
+          <span className="inline-flex items-center gap-2 font-mono text-xs">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
+            Dharwad, India · {time} IST
+          </span>
+        </footer>
       </div>
     </section>
   );

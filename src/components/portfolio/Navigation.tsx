@@ -1,92 +1,125 @@
-import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ease } from "@/components/motion/presets";
+import { links } from "./links";
+
+const navItems = [
+  { label: "Experience", id: "experience" },
+  { label: "Work", id: "work" },
+  { label: "About", id: "about" },
+  { label: "Skills", id: "skills" },
+  { label: "Contact", id: "contact" },
+];
+
+/** Tracks which section is currently in the middle of the screen. */
+const useActiveSection = () => {
+  const [active, setActive] = useState("home");
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+    ["home", ...navItems.map((n) => n.id)].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
+  return active;
+};
 
 export const Navigation = () => {
   const [isOpen, setIsOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const scrollToSection = (id: string) => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
-      setIsOpen(false);
-    }
-  };
-
-  const navItems = [
-    { label: "Home", id: "home" },
-    { label: "About", id: "about" },
-    { label: "Skills", id: "skills" },
-    { label: "Projects", id: "projects" },
-    { label: "Contact", id: "contact" },
-  ];
+  const active = useActiveSection();
 
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-background/90 backdrop-blur-lg border-b border-primary/20" : "bg-transparent"
-      }`}
+    <motion.header
+      className="fixed inset-x-0 top-3 z-40 flex justify-center px-3 sm:top-4"
+      initial={{ y: -80, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.8, ease, delay: 0.2 }}
     >
-      <div className="container mx-auto px-4 py-4">
-        <div className="flex items-center justify-between">
-          <button
-            onClick={() => scrollToSection("home")}
-            className="font-mono text-xl font-bold text-primary hover:text-glow transition-all"
+      <div className="w-full md:w-auto">
+        <nav className="flex items-center gap-1 rounded-full border border-border bg-background/70 p-1.5 shadow-[0_8px_30px_rgb(0_0_0/0.4)] backdrop-blur-xl">
+          <a
+            href="#home"
+            className="rounded-full px-3 py-1.5 font-display text-base font-extrabold tracking-tight text-foreground md:mr-1"
           >
-            {"<Dev />"}
-          </button>
+            AR<span className="text-primary">.</span>
+          </a>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden items-center md:flex">
             {navItems.map((item) => (
-              <button
+              <a
                 key={item.id}
-                onClick={() => scrollToSection(item.id)}
-                className="font-mono text-sm text-muted-foreground hover:text-primary transition-colors relative group"
+                href={`#${item.id}`}
+                className={`relative rounded-full px-3.5 py-1.5 text-sm transition-colors ${
+                  active === item.id ? "text-foreground" : "text-muted-foreground hover:text-foreground"
+                }`}
               >
-                <span className="text-primary/50">//</span> {item.label}
-                <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300"></span>
-              </button>
+                {active === item.id && (
+                  <motion.span
+                    layoutId="nav-active"
+                    className="absolute inset-0 rounded-full bg-secondary"
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                  />
+                )}
+                <span className="relative">{item.label}</span>
+              </a>
             ))}
           </div>
 
-          {/* Mobile Menu Button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="md:hidden text-primary"
-            onClick={() => setIsOpen(!isOpen)}
+          <a
+            href={`mailto:${links.email}`}
+            className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-foreground px-4 py-1.5 text-sm font-medium text-background transition-opacity hover:opacity-90 md:ml-2"
           >
-            {isOpen ? <X size={24} /> : <Menu size={24} />}
-          </Button>
-        </div>
+            Email me
+            <ArrowUpRight size={14} />
+          </a>
 
-        {/* Mobile Navigation */}
-        {isOpen && (
-          <div className="md:hidden mt-4 pb-4 animate-fade-in">
-            <div className="flex flex-col gap-3">
-              {navItems.map((item) => (
-                <button
+          <button
+            type="button"
+            className="rounded-full p-2 text-muted-foreground hover:text-foreground md:hidden"
+            onClick={() => setIsOpen(!isOpen)}
+            aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-expanded={isOpen}
+          >
+            {isOpen ? <X size={18} /> : <Menu size={18} />}
+          </button>
+        </nav>
+
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              className="mt-2 overflow-hidden rounded-3xl border border-border bg-background/90 p-2 backdrop-blur-xl md:hidden"
+              initial={{ opacity: 0, y: -10, filter: "blur(8px)" }}
+              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+              exit={{ opacity: 0, y: -10, filter: "blur(8px)" }}
+              transition={{ duration: 0.3, ease }}
+            >
+              {navItems.map((item, i) => (
+                <motion.a
                   key={item.id}
-                  onClick={() => scrollToSection(item.id)}
-                  className="font-mono text-sm text-muted-foreground hover:text-primary transition-colors text-left py-2 px-4 border border-primary/20 rounded hover:border-primary/40"
+                  href={`#${item.id}`}
+                  onClick={() => setIsOpen(false)}
+                  className={`flex items-center justify-between rounded-2xl px-4 py-3.5 text-lg ${
+                    active === item.id ? "bg-secondary text-foreground" : "text-foreground/80"
+                  }`}
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ delay: 0.04 * i, duration: 0.3, ease }}
                 >
-                  <span className="text-primary/50">//</span> {item.label}
-                </button>
+                  {item.label}
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                </motion.a>
               ))}
-            </div>
-          </div>
-        )}
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
-    </nav>
+    </motion.header>
   );
 };

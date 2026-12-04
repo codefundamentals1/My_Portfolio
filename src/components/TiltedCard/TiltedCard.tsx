@@ -1,5 +1,5 @@
 import type { SpringOptions } from 'motion/react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring } from 'motion/react';
 
 interface TiltedCardProps {
@@ -16,6 +16,9 @@ interface TiltedCardProps {
   showTooltip?: boolean;
   overlayContent?: React.ReactNode;
   displayOverlayContent?: boolean;
+  /** On touch screens (no hover), gently tilt the card on its own. */
+  autoTilt?: boolean;
+  imageClassName?: string;
 }
 
 const springValues: SpringOptions = {
@@ -37,7 +40,9 @@ export default function TiltedCard({
   showMobileWarning = true,
   showTooltip = true,
   overlayContent = null,
-  displayOverlayContent = false
+  displayOverlayContent = false,
+  autoTilt = false,
+  imageClassName = ''
 }: TiltedCardProps) {
   const ref = useRef<HTMLElement>(null);
   const x = useMotionValue(0);
@@ -53,6 +58,22 @@ export default function TiltedCard({
   });
 
   const [lastY, setLastY] = useState(0);
+
+  useEffect(() => {
+    if (!autoTilt) return;
+    const noHover = window.matchMedia('(hover: none)').matches;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!noHover || reducedMotion) return;
+
+    let frame: number;
+    const loop = (t: number) => {
+      rotateX.set(Math.sin(t / 1800) * rotateAmplitude * 0.6);
+      rotateY.set(Math.cos(t / 2400) * rotateAmplitude * 0.8);
+      frame = requestAnimationFrame(loop);
+    };
+    frame = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(frame);
+  }, [autoTilt, rotateAmplitude, rotateX, rotateY]);
 
   function handleMouse(e: React.MouseEvent<HTMLElement>) {
     if (!ref.current) return;
@@ -119,7 +140,7 @@ export default function TiltedCard({
         <motion.img
           src={imageSrc}
           alt={altText}
-          className="absolute top-0 left-0 object-cover rounded-[15px] will-change-transform [transform:translateZ(0)]"
+          className={`absolute top-0 left-0 object-cover rounded-[15px] will-change-transform [transform:translateZ(0)] ${imageClassName}`}
           style={{
             width: imageWidth,
             height: imageHeight
