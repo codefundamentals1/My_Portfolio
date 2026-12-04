@@ -4,8 +4,10 @@ import { BlurText } from "@/components/motion/Reveal";
 import { ease } from "@/components/motion/presets";
 import { links } from "./links";
 
-const roles = ["Software Engineer @ ENTNT", "Full-stack", "Backend"];
-const stack = ["Node.js", "Express", "React", "MongoDB", "SQL", "Java"];
+// The tagline already says full-stack / backend, so the chips carry where and what.
+const roles = ["Software Engineer @ ENTNT", "Dharwad, India"];
+// Backend first, front end last: mirrors the tagline.
+const stack = ["Node.js", "Express", "Java", "SQL", "MongoDB", "React"];
 
 /** Plays once on load (the hero is always on screen first). */
 const rise = (delay: number) => ({
@@ -57,10 +59,21 @@ export const HeroSection = () => {
         </h1>
 
         <motion.p
-          className="mx-auto mt-8 max-w-xl text-lg leading-relaxed text-foreground/80 md:mt-10 md:text-xl"
+          className="mx-auto mt-8 max-w-2xl text-balance font-display text-2xl font-bold leading-tight tracking-tight sm:text-3xl md:mt-10 md:text-4xl"
           {...rise(1.2)}
         >
-          I build REST APIs, databases, and the React front ends that sit on top of them.
+          <span className="text-muted-foreground">Full-stack engineer,</span>{" "}
+          <span className="text-foreground">
+            backend at heart<span className="text-primary">.</span>
+          </span>
+        </motion.p>
+
+        <motion.p
+          className="mx-auto mt-4 max-w-lg text-balance leading-relaxed text-muted-foreground md:text-lg"
+          {...rise(1.3)}
+        >
+          Most of my time goes into APIs, database schemas and background jobs. Then I ship the React
+          front end on top.
         </motion.p>
 
         <div className="mx-auto mt-6 flex max-w-xl flex-wrap justify-center gap-2">
@@ -68,7 +81,7 @@ export const HeroSection = () => {
             <motion.span
               key={s}
               className="rounded-full border border-border bg-card/60 px-3 py-1 text-sm text-muted-foreground backdrop-blur"
-              {...rise(1.35 + i * 0.06)}
+              {...rise(1.45 + i * 0.06)}
             >
               {s}
             </motion.span>
