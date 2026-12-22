@@ -1,103 +1,101 @@
-import TiltedCard from "../TiltedCard/TiltedCard";
-import { CountUp, Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
+import { useLayoutEffect, useRef } from "react";
 import { useMediaQuery } from "@/hooks/use-media-query";
-import { SectionHeading } from "./SectionHeading";
+import { stickers } from "./portfolioAssets";
+import { revealOffset, useScrollReveal } from "./scrollReveal";
 
-// Every number here is checkable: Velocity (Apr 2023) → today; ENTNT, MLSA, Velocity; the Work list.
-const stats = [
-  { value: 3, suffix: "+", label: "Years building for the web" },
-  { value: 3, suffix: "", label: "Teams I've shipped with" },
-  { value: 6, suffix: "", label: "Featured projects" },
-];
+const bio =
+  "I'm a software engineer at ENTNT and a 2026 Computer Science graduate from IIIT Dharwad. " +
+  "I was a senior web developer for Velocity and an open source developer with MLSA. " +
+  "I build REST APIs, database schemas, and job queues that keep running when workers fail. " +
+  "I also take projects through to the React front end and practise data structures and algorithms regularly.";
 
-const facts = [
-  { label: "Currently", value: "Software Engineer, ENTNT" },
-  { label: "Education", value: "B.Tech CS, IIIT Dharwad (2026)" },
-  { label: "Based in", value: "Dharwad, Karnataka" },
-  { label: "Works with", value: "MERN, Java, SQL" },
-];
+const letters = Array.from(bio);
+const stickerDelays = { "top-left": 100, "top-right": 150, "bottom-left": 250, "bottom-right": 300 };
+const clamp = (value: number) => Math.min(1, Math.max(0, value));
 
 export const AboutSection = () => {
-  const isDesktop = useMediaQuery("(min-width: 768px)");
-  const photo = isDesktop ? { w: 340, h: 420 } : { w: 260, h: 320 };
+  const section = useRef<HTMLElement>(null);
+  const copy = useRef<HTMLParagraphElement>(null);
+  const reducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
+  useScrollReveal(section);
+
+  useLayoutEffect(() => {
+    const paragraph = copy.current;
+    if (!paragraph || reducedMotion) return;
+
+    const characters = paragraph.querySelectorAll<HTMLElement>("[data-bio-letter]");
+    let frame = 0;
+    let previousProgress = -1;
+
+    const paint = () => {
+      frame = 0;
+      const { height, top } = paragraph.getBoundingClientRect();
+      const viewport = window.innerHeight;
+      // The first letters brighten at 80% of the viewport, the last at 20%.
+      const progress = clamp((viewport * .8 - top) / (height + viewport * .6));
+      if (progress === previousProgress) return;
+      previousProgress = progress;
+
+      characters.forEach((character) => {
+        const position = Number(character.dataset.bioLetter) / letters.length;
+        const start = Math.max(0, position - .1);
+        const end = Math.min(1, position + .05);
+        character.style.opacity = String(.2 + .8 * clamp((progress - start) / (end - start)));
+      });
+    };
+
+    const queuePaint = () => {
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+
+    paint();
+    window.addEventListener("scroll", queuePaint, { passive: true });
+    window.addEventListener("resize", queuePaint);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", queuePaint);
+      window.removeEventListener("resize", queuePaint);
+      characters.forEach((character) => character.style.removeProperty("opacity"));
+    };
+  }, [reducedMotion]);
 
   return (
-    <section id="about" className="relative overflow-hidden px-5 py-20 sm:px-6 md:py-28">
-      <div aria-hidden="true" className="orb -right-40 top-1/3 h-96 w-96 bg-primary/20" />
+    <section ref={section} id="about" className="about-landing relative isolate overflow-hidden text-center">
+      {stickers.map(({ src, corner }) => (
+        <img
+          key={src}
+          src={src}
+          alt=""
+          loading="lazy"
+          className="about-decor"
+          data-corner={corner}
+          data-scroll-reveal=""
+          style={revealOffset(corner.endsWith("left") ? -80 : 80, 0, stickerDelays[corner])}
+        />
+      ))}
 
-      <div className="relative mx-auto max-w-5xl">
-        <SectionHeading index="03" label="About" title="The person behind the commits." />
+      <h2 className="about-heading relative font-display font-black uppercase" data-scroll-reveal="" style={revealOffset(0, 40)}>
+        About me
+      </h2>
 
-        <div className="grid items-start gap-12 md:grid-cols-[auto_1fr] md:gap-16">
-          <Reveal className="flex justify-center">
-            <TiltedCard
-              imageSrc="https://i.ibb.co/3mngmRMn/IMG-20250930-WA0007.jpg"
-              altText="Portrait of Anish Raja"
-              captionText="Anish Raja"
-              containerHeight={`${photo.h + 20}px`}
-              containerWidth={`${photo.w + 20}px`}
-              imageHeight={`${photo.h}px`}
-              imageWidth={`${photo.w}px`}
-              rotateAmplitude={10}
-              scaleOnHover={1.04}
-              showMobileWarning={false}
-              showTooltip={true}
-              autoTilt={true}
-              imageClassName="grayscale transition-[filter] duration-700 hover:grayscale-0"
-            />
-          </Reveal>
+      <p ref={copy} className="about-copy relative text-[#D7E2EA]">
+        <span className="sr-only">{bio}</span>
+        <span aria-hidden="true">
+          {letters.map((letter, index) => (
+            letter === " " ? " " : <span key={index} data-bio-letter={index}>{letter}</span>
+          ))}
+        </span>
+      </p>
 
-          <div>
-            <Stagger className="space-y-5 leading-relaxed text-muted-foreground sm:text-lg" gap={0.12}>
-              <StaggerItem>
-                <p>
-                  I'm a <span className="text-foreground">software engineer at ENTNT</span>. I graduated
-                  from IIIT Dharwad in 2026 with a B.Tech in Computer Science, where I was a senior web
-                  developer for Velocity and an open source developer with MLSA.
-                </p>
-              </StaggerItem>
-              <StaggerItem>
-                <p>
-                  Most of what I build lives on the backend:{" "}
-                  <span className="text-foreground">REST APIs, database schemas, job queues</span> that
-                  have to survive a worker crashing halfway through. I'm comfortable taking a project from
-                  the database all the way to the React front end, and I practise data structures and
-                  algorithms regularly.
-                </p>
-              </StaggerItem>
-            </Stagger>
-
-            <Stagger className="mt-10 grid grid-cols-3 gap-3" gap={0.1} delay={0.2}>
-              {stats.map((s) => (
-                <StaggerItem
-                  key={s.label}
-                  className="rounded-2xl border border-border bg-card/60 p-4 text-center backdrop-blur sm:p-5"
-                >
-                  <CountUp
-                    to={s.value}
-                    suffix={s.suffix}
-                    className="block font-display text-3xl font-extrabold text-foreground sm:text-4xl"
-                  />
-                  <span className="mt-2 block text-[11px] uppercase leading-snug tracking-wider text-muted-foreground sm:text-xs">
-                    {s.label}
-                  </span>
-                </StaggerItem>
-              ))}
-            </Stagger>
-
-            <Reveal delay={0.2}>
-              <dl className="mt-10 divide-y divide-border border-y border-border">
-                {facts.map((f) => (
-                  <div key={f.label} className="flex justify-between gap-4 py-3 text-sm">
-                    <dt className="text-muted-foreground">{f.label}</dt>
-                    <dd className="text-right text-foreground">{f.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </Reveal>
-          </div>
-        </div>
-      </div>
+      <a
+        href="#contact"
+        className="about-contact-button relative inline-flex items-center justify-center rounded-full px-8 py-3 text-xs font-bold uppercase tracking-[0.1em] text-white sm:px-12 sm:py-4 sm:text-sm"
+        data-scroll-reveal=""
+        style={revealOffset(0, 20, 300)}
+      >
+        Contact me
+      </a>
     </section>
   );
 };

@@ -12,6 +12,26 @@ dist
 dist-ssr
 *.local
 
+# Local environment files
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Build and deployment caches
+*.tsbuildinfo
+coverage/
+.vite/
+vite.config.*.timestamp-*.mjs
+.vercel/
+.netlify/
+
+# Local design sources and assistant settings
+/Profile.pdf
+/References\ /
+/.claude/
+/.codex/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
