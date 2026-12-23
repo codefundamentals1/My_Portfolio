@@ -1,0 +1,125 @@
+.studio-splash-area {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.studio-tears {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 13% 11% at 39% 51%, #d63f3e9c, transparent 100%),
+    radial-gradient(ellipse 13% 11% at 61% 51%, #d63f3e9c, transparent 100%),
+    radial-gradient(ellipse 9% 8% at 50% 50%, #e148417d, transparent 100%);
+}
+
+.studio-tears span {
+  position: absolute;
+  z-index: 2;
+  top: 44.5%;
+  left: 39.6%;
+  width: 2.2%;
+  height: 14%;
+  border-radius: 75% 55% 65% 65%;
+  background: linear-gradient(#d9f7ffad, #63c4fec2 65%, #cbf4ffef);
+  box-shadow: inset 2px 0 #f1fcff9e;
+  transform: rotate(8deg);
+  transform-origin: center top;
+  animation: studio-weep 850ms ease-in infinite;
+}
+
+.studio-tears span + span {
+  left: 58.6%;
+  transform: rotate(-8deg);
+  animation-delay: -420ms;
+}
+
+@keyframes studio-weep {
+  from { scale: .8 .19; opacity: .65; }
+  70% { opacity: .98; }
+  to { scale: .82 1.05; opacity: .2; }
+}
+
+.studio-toss-flight {
+  position: absolute;
+  z-index: 1;
+  font-size: clamp(1.2rem, 4vw, 2.35rem);
+  line-height: 1;
+  transform: translate(-50%, -50%) scale(.55) rotate(35deg);
+  animation: studio-toss-flight 360ms cubic-bezier(.26, .65, .6, .95) both;
+}
+
+@keyframes studio-toss-flight {
+  from { left: 8%; top: 107%; transform: translate(-50%, -50%) scale(1.45) rotate(-40deg); }
+}
+
+.studio-splash {
+  --splash-fluid: #f4dd83cc;
+  --splash-core: #ffc341;
+  position: absolute;
+  width: 18%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(var(--splash-tilt));
+  animation: studio-splash-life 6.6s linear both;
+}
+
+.studio-splash[data-ingredient="tomato"] { --splash-fluid: #ef6438d9; --splash-core: #e64425; }
+.studio-splash[data-ingredient="onion"] { --splash-fluid: #d5b3f399; --splash-core: #a26dc6; }
+
+.studio-splash-pool {
+  position: absolute;
+  inset: 15% 7% 27% 6%;
+  border-radius: 59% 41% 75% 25% / 45% 66% 34% 55%;
+  background: radial-gradient(ellipse at 46% 42%, var(--splash-core) 0 23%, var(--splash-fluid) 27% 100%);
+  box-shadow: inset 0 2px 2px #fffb, 0 1px 2px #24170955;
+}
+
+.studio-splash-pool::after {
+  position: absolute;
+  inset: 64% 25% auto auto;
+  width: 13%;
+  height: 82%;
+  transform: rotate(-13deg);
+  transform-origin: top;
+  border-radius: 45% 40% 72% 70%;
+  background: var(--splash-fluid);
+  animation: studio-splash-drip 1.8s ease-out both;
+  content: "";
+}
+
+.studio-splash[data-ingredient="onion"] .studio-splash-pool {
+  background: radial-gradient(ellipse, var(--splash-fluid) 18%, var(--splash-core) 21% 28%, var(--splash-fluid) 32% 44%, var(--splash-core) 49% 52%, var(--splash-fluid) 55%);
+}
+
+.studio-splash-drop { position: absolute; background: var(--splash-fluid); box-shadow: inset 0 1px 2px #fff8; }
+.studio-splash-drop-one { inset: 1% 4% auto auto; width: 19%; height: 12%; border-radius: 72% 38% 80% 31%; transform: rotate(-32deg); }
+.studio-splash-drop-two { inset: 49% auto auto -5%; width: 10%; height: 17%; border-radius: 52% 39% 76% 38%; transform: rotate(38deg); }
+
+@keyframes studio-splash-life {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--splash-tilt)) scale(.4); }
+  3% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--splash-tilt)); }
+  72% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes studio-splash-drip { from { transform: rotate(-13deg) scaleY(.2); } }
+
+.studio-stage[data-splash-level="2"] .hero-portrait { animation: studio-angry-recoil 300ms ease-out; }
+.studio-stage[data-splash-level="3"] .hero-portrait { animation: studio-weeping-recoil 540ms ease-out; }
+@keyframes studio-angry-recoil {
+  35% { transform: translate(-50%, -50%) rotate(2deg) scale(1.02, .98); }
+}
+@keyframes studio-weeping-recoil {
+  18% { transform: translate(-50%, -50%) rotate(-3deg) scale(1.03, .96); }
+  46% { transform: translate(-50%, -50%) rotate(2deg) scale(.99, 1.03); }
+  73% { transform: translate(-50%, -50%) rotate(-1deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .studio-stage[data-splash-level] .hero-portrait,
+  .studio-toss-flight,
+  .studio-tears span,
+  .studio-splash-pool::after { animation: none; }
+  .studio-splash { animation-name: studio-splash-fade; }
+  @keyframes studio-splash-fade { 0%, 72% { opacity: 1; } 100% { opacity: 0; } }
+}

@@ -1,8 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { faces, releasePortraitPreloads, takePortrait } from "./portfolioAssets";
 
 type Face = keyof typeof faces;
+export type PortraitExpression = Extract<Face, "rest" | "smile" | "surprised" | "wink" | "sleepy">;
+export type PortraitMood = "angry" | "weeping";
+type PortraitPose = { expression?: PortraitExpression; mood?: PortraitMood };
 const GRID = 48;
 const SIDE = GRID + 1;
 const COUNT = SIDE * SIDE;
@@ -15,9 +18,21 @@ const vertexShader = `
   attribute vec2 aDelta;
   varying vec2 vUv;
   uniform vec2 uLean;
+  uniform vec2 uMood;
   void main() {
     vUv = aUv;
     vec2 p = aUv + aDelta + uLean;
+    if (uMood.x + uMood.y > 0.001) {
+      float fromCenter = abs(aUv.x - .5);
+      vec2 brow = vec2((fromCenter - .091) / .085, (aUv.y - .384) / .064);
+      float browWeight = exp(-dot(brow, brow));
+      p.y += browWeight * clamp((.098 - fromCenter) * .85, -.024, .037) * uMood.x;
+      p.y -= browWeight * clamp((.101 - fromCenter) * .62, -.013, .027) * uMood.y;
+
+      vec2 mouth = vec2(fromCenter / .11, (aUv.y - .596) / .064);
+      float frown = exp(-dot(mouth, mouth)) * (smoothstep(.012, .085, fromCenter) - .36);
+      p.y += frown * (.032 * uMood.x + .056 * uMood.y);
+    }
     gl_Position = vec4((p.x - .5) * 2., (.5 - p.y) * 2., 0., 1.);
   }
 `;
@@ -49,7 +64,12 @@ const compile = (gl: WebGLRenderingContext, type: number, source: string) => {
 };
 
 /** Builds the interactive photo mesh. Returns its cleanup function. */
-function startPortrait(wrap: HTMLDivElement, canvas: HTMLCanvasElement, fallback: HTMLImageElement) {
+function startPortrait(
+  wrap: HTMLDivElement,
+  canvas: HTMLCanvasElement,
+  fallback: HTMLImageElement,
+  getPose: () => PortraitPose,
+) {
   const gl = canvas.getContext("webgl", { alpha: true, antialias: true });
   if (!gl) {
     releasePortraitPreloads();
@@ -107,6 +127,7 @@ function startPortrait(wrap: HTMLDivElement, canvas: HTMLCanvasElement, fallback
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indexBuffer);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
   const leanLoc = gl.getUniformLocation(program, "uLean");
+  const moodLoc = gl.getUniformLocation(program, "uMood");
   const mixLoc = gl.getUniformLocation(program, "uMix");
   gl.uniform1i(gl.getUniformLocation(program, "uFaceA"), 0);
   gl.uniform1i(gl.getUniformLocation(program, "uFaceB"), 1);
@@ -118,6 +139,8 @@ function startPortrait(wrap: HTMLDivElement, canvas: HTMLCanvasElement, fallback
   let disposed = false;
   let ready = false;
   let frame = 0;
+  let anger = 0;
+  let weeping = 0;
   const textures: Partial<Record<Face, WebGLTexture>> = {};
   let hitData: Uint8ClampedArray | null = null;
   const load = async (name: Face) => {
@@ -376,6 +399,8 @@ function startPortrait(wrap: HTMLDivElement, canvas: HTMLCanvasElement, fallback
       nextBlink = now + 2700 + Math.random() * 2600;
       wanted = "blink";
     }
+    const { expression, mood } = getPose();
+    if (expression) wanted = expression;
     if (!textures[wanted]) wanted = "rest";
     if (wanted !== faceB) {
       faceA = now - switchTime > 65 ? faceB : faceA;
@@ -386,6 +411,10 @@ function startPortrait(wrap: HTMLDivElement, canvas: HTMLCanvasElement, fallback
     gl.bindBuffer(gl.ARRAY_BUFFER, deltaBuffer);
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, delta);
     gl.uniform2f(leanLoc, leanX, leanY);
+    const easeMood = reduced ? 1 : .19;
+    anger += ((mood === "angry" ? 1 : 0) - anger) * easeMood;
+    weeping += ((mood === "weeping" ? 1 : 0) - weeping) * easeMood;
+    gl.uniform2f(moodLoc, anger, weeping);
     gl.uniform1f(mixLoc, Math.min(1, (now - switchTime) / 130));
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.activeTexture(gl.TEXTURE0);
@@ -416,26 +445,32 @@ function startPortrait(wrap: HTMLDivElement, canvas: HTMLCanvasElement, fallback
   };
 }
 
-export const LivingPortrait = () => {
+export const LivingPortrait = ({ expression, mood, children }: PortraitPose & { children?: ReactNode } = {}) => {
   const wrap = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const fallback = useRef<HTMLImageElement>(null);
+  const poseRef = useRef<PortraitPose>({ expression, mood });
+
+  useEffect(() => {
+    poseRef.current = { expression, mood };
+  }, [expression, mood]);
 
   useEffect(() => {
     if (!wrap.current || !canvas.current || !fallback.current) return;
-    return startPortrait(wrap.current, canvas.current, fallback.current);
+    return startPortrait(wrap.current, canvas.current, fallback.current, () => poseRef.current);
   }, []);
 
   return (
     <div ref={wrap} className="hero-portrait" aria-label="Interactive portrait of Anish Raja">
       <img
         ref={fallback}
-        src={faces.rest}
+        src={faces[expression ?? "rest"]}
         alt="Illustrated portrait of Anish Raja"
         className="hero-portrait-image"
         draggable={false}
       />
       <canvas ref={canvas} className="hero-portrait-canvas" aria-hidden="true" />
+      {children}
     </div>
   );
 };

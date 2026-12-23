@@ -8,8 +8,6 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
-dist
-dist-ssr
 *.local
 
 # Local environment files
@@ -19,6 +17,9 @@ dist-ssr
 !.env.*.example
 
 # Build and deployment caches
+/dist/
+/dist-ssr/
+/dist-play/
 *.tsbuildinfo
 coverage/
 .vite/

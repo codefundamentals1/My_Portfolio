@@ -1,0 +1,162 @@
+.rooftop-game {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-height: 0;
+  border: 1px solid var(--arcade-border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--arcade-panel);
+}
+
+.rooftop-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  padding: 13px 18px;
+}
+
+.rooftop-status { color: var(--arcade-ink); font-size: 14px; }
+.rooftop-meter { display: flex; align-items: center; gap: 8px; color: var(--arcade-muted); font-size: 13px; }
+.rooftop-meter progress {
+  width: clamp(72px, 15vw, 132px);
+  height: 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 8px;
+  background: #30323b;
+  accent-color: var(--arcade-accent);
+}
+.rooftop-meter progress::-webkit-progress-bar { background: #30323b; }
+.rooftop-meter progress::-webkit-progress-value { border-radius: 8px; background: var(--arcade-accent); transition: width 180ms ease; }
+.rooftop-meter progress::-moz-progress-bar { border-radius: 8px; background: var(--arcade-accent); }
+
+.rooftop-world {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  container-type: size;
+  overflow: hidden;
+  background: radial-gradient(ellipse, #583a43, #211c28 75%);
+}
+
+.rooftop-world::before {
+  position: absolute;
+  z-index: -1;
+  inset: -22px;
+  background: linear-gradient(#211c2859, #211c28b3), url("/images/rooftop/neighborhood.webp") center / cover;
+  filter: blur(19px);
+  content: "";
+}
+
+.rooftop-scene {
+  position: relative;
+  isolation: isolate;
+  width: min(100cqw, 172cqh);
+  height: min(100cqh, 79cqw);
+  container-type: size;
+  overflow: hidden;
+  border-block: 1px solid var(--arcade-border);
+  background: #b98772;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.rooftop-placement { position: absolute; inset: 0; cursor: crosshair; }
+.rooftop-placement:focus-visible { outline-offset: -4px; }
+.rooftop-neighborhood { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+.rooftop-roof {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.rooftop-roof span {
+  display: block;
+  width: 12px;
+  height: 12px;
+  margin: auto;
+  border: 1px solid #fff3d6cc;
+  border-radius: 50%;
+  background: #211a2580;
+  box-shadow: 0 1px 5px #211a2570;
+}
+.rooftop-roof:hover span, .rooftop-roof:focus-visible span { background: #fff3d6; }
+
+.rooftop-cat {
+  position: absolute;
+  z-index: 2;
+  inset: 0 auto auto 0;
+  width: clamp(50px, 13%, 112px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+.rooftop-cat[aria-disabled="false"] { cursor: pointer; }
+.rooftop-cat[aria-disabled="false"]:hover .rooftop-cat-pose { filter: drop-shadow(0 2px 2px #2c1a2680) brightness(1.12); }
+.rooftop-cat-pose {
+  position: absolute;
+  inset: 0;
+  background: url("/images/rooftop/cat-sprites.webp") no-repeat;
+  background-size: 200% 200%;
+  transform: scaleX(var(--cat-facing));
+  filter: drop-shadow(0 2px 2px #2c1a2680);
+}
+.rooftop-cat:is([data-activity="awake"], [data-activity="waking"]) .rooftop-cat-pose { background-position: 100% 0; }
+.rooftop-cat[data-activity="jump"] { will-change: transform; }
+.rooftop-cat[data-activity="jump"] .rooftop-cat-pose { background-position: 0 100%; }
+.rooftop-cat[data-activity="eat"] .rooftop-cat-pose {
+  background-position: 100% 100%;
+  translate: calc(-24% * var(--cat-facing)) 5%;
+  animation: rooftop-nibble 400ms ease-in-out infinite alternate;
+}
+.rooftop-cat[data-activity="asleep"] .rooftop-cat-pose { animation: rooftop-breathe 2s ease-in-out infinite alternate; }
+
+.rooftop-zzz {
+  position: absolute;
+  right: 11%;
+  top: 11%;
+  color: #fff5dc;
+  font-size: clamp(13px, 2.7vw, 25px);
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-shadow: 0 1px 4px #432f3c;
+  animation: rooftop-nap 2s ease-in-out infinite alternate;
+}
+.rooftop-zzz span { position: relative; top: -.23em; font-size: .75em; }
+
+.rooftop-fish {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-45%, -85%);
+  font-size: clamp(18px, 3vw, 36px);
+  line-height: 1;
+  filter: drop-shadow(0 1px 2px #392b4cbb);
+  pointer-events: none;
+  animation: rooftop-fish-life 15s linear both;
+}
+.rooftop-fish[data-eating="true"] { animation: rooftop-fish-meal 2s ease-in both; }
+
+@media (max-width: 680px), (max-height: 550px) {
+  .rooftop-toolbar { padding: 8px 10px; gap: 5px 12px; }
+  .rooftop-status { font-size: 13px; }
+}
+
+@media (max-width: 680px) and (orientation: portrait) {
+  .rooftop-scene { height: min(100cqh, 87cqw); }
+}
+
+@keyframes rooftop-nibble { to { translate: calc(-24% * var(--cat-facing)) 8%; } }
+@keyframes rooftop-breathe { to { scale: 1 1.035; } }
+@keyframes rooftop-nap { to { translate: 10% -22%; opacity: .57; } }
+@keyframes rooftop-fish-life { 0% { opacity: 0; scale: .55; } 2%, 86% { opacity: 1; scale: 1; } 100% { opacity: 0; } }
+@keyframes rooftop-fish-meal { 60% { opacity: 1; } 100% { scale: .45; opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rooftop-game *, .rooftop-meter progress::-webkit-progress-value { animation: none !important; transition: none !important; }
+}
