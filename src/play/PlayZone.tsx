@@ -43,7 +43,7 @@ export function PlayZone() {
         {station === "avatar" && <AvatarStudio />}
         <div hidden={station !== "puzzle"}><SlidePuzzle /></div>
         {station === "fruit" && <FruitSlice />}
-        <div hidden={station !== "pizza"}><PizzaMachine /></div>
+        <div hidden={station !== "pizza"}><PizzaMachine active={station === "pizza"} /></div>
         {station === "cat" && <RooftopCat />}
       </main>
     </div>

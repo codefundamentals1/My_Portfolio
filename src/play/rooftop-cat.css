@@ -9,15 +9,43 @@
 }
 
 .rooftop-toolbar {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px 24px;
-  padding: 13px 18px;
+  gap: 8px 18px;
+  padding: 10px 16px;
 }
 
 .rooftop-status { color: var(--arcade-ink); font-size: 14px; }
+.rooftop-utilities { display: flex; align-items: center; gap: 9px; }
+.rooftop-mute {
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid var(--arcade-border);
+  border-radius: 50%;
+  color: var(--arcade-muted);
+  background: #22232c;
+}
+.rooftop-mute:hover, .rooftop-mute[aria-pressed="true"] { border-color: #8e714f; color: #ffe6b6; }
+.rooftop-weather { display: flex; gap: 5px; }
+.rooftop-weather-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 5px 10px;
+  border: 1px solid var(--arcade-border);
+  border-radius: 999px;
+  color: var(--arcade-muted);
+  background: #22232c;
+  font-size: 12px;
+}
+.rooftop-weather-button[aria-pressed="true"] { color: #ffe6b6; border-color: #8e714f; background: #3c322e; }
+.rooftop-weather-button:hover { border-color: #a49586; }
 .rooftop-meter { display: flex; align-items: center; gap: 8px; color: var(--arcade-muted); font-size: 13px; }
 .rooftop-meter progress {
   width: clamp(72px, 15vw, 132px);
@@ -67,7 +95,120 @@
 
 .rooftop-placement { position: absolute; inset: 0; cursor: crosshair; }
 .rooftop-placement:focus-visible { outline-offset: -4px; }
-.rooftop-neighborhood { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
+.rooftop-neighborhood {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+  transition: filter 750ms ease;
+}
+.rooftop-game[data-weather="night"] .rooftop-neighborhood { filter: brightness(.52) saturate(.74) hue-rotate(10deg); }
+.rooftop-game[data-weather="night"] .rooftop-world::before { filter: blur(19px) brightness(.52) saturate(.74); }
+.rooftop-game[data-weather="rain"] .rooftop-neighborhood { filter: brightness(.74) saturate(.53) contrast(.88); }
+.rooftop-game[data-weather="rain"] .rooftop-world::before { filter: blur(19px) brightness(.76) saturate(.5); }
+.rooftop-atmosphere { position: absolute; inset: 0; pointer-events: none; }
+.rooftop-game[data-weather="night"] .rooftop-atmosphere {
+  background: linear-gradient(#1e30658c, #394e7e32 46%, #16153529);
+}
+.rooftop-game[data-weather="rain"] .rooftop-atmosphere {
+  background: linear-gradient(#35465da8, #729bb63b 55%, #6d87a44d);
+}
+.rooftop-game[data-weather="night"] .rooftop-atmosphere::after {
+  position: absolute;
+  left: 75%;
+  top: 26%;
+  width: 2.4%;
+  aspect-ratio: 1.2;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: #e4ecf9;
+  box-shadow: 0 0 22px #b4c8f2b3;
+  content: "";
+}
+.rooftop-window-light {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 8% 5% at 35% 62%, #ffbe6680, transparent),
+    radial-gradient(ellipse 7% 5% at 57% 59%, #ffbb6f88, transparent),
+    radial-gradient(ellipse 6% 5% at 75% 53%, #ffc78375, transparent),
+    radial-gradient(ellipse 7% 6% at 93% 49%, #ffbe6680, transparent);
+  opacity: 0;
+  transition: opacity 650ms ease;
+  mix-blend-mode: screen;
+}
+.rooftop-game[data-weather="night"] .rooftop-window-light { opacity: .85; }
+.rooftop-star { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: #fff7d5; box-shadow: 0 0 4px #fffa; animation: rooftop-twinkle 2.7s ease-in-out infinite alternate; }
+
+.rooftop-chimney {
+  position: absolute;
+  width: clamp(9px, 1.8cqw, 22px);
+  height: 5%;
+  translate: -50% -100%;
+  border-radius: 2px 2px 0 0;
+  background: repeating-linear-gradient(to bottom, #665455 0 3px, #8a7070 4px 6px);
+  box-shadow: inset -3px 0 #2f262650;
+}
+.rooftop-chimney::before { position: absolute; inset: 0 -18% auto; height: 20%; border-radius: 3px; background: #514448; content: ""; }
+.rooftop-chimney i {
+  position: absolute;
+  top: -16%;
+  left: 2%;
+  width: 115%;
+  aspect-ratio: 1.2;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #f4e4d6ae, #dedbd647 56%, transparent 73%);
+  animation: rooftop-smoke 4.6s ease-out infinite;
+}
+
+.rooftop-shelter {
+  position: absolute;
+  z-index: 4;
+  width: 21%;
+  height: auto;
+  translate: -44% -100%;
+  filter: drop-shadow(1px 2px 1px #38231d54);
+  transition: filter 750ms ease;
+}
+.rooftop-game[data-weather="night"] .rooftop-shelter {
+  filter: brightness(.55) saturate(.72) drop-shadow(1px 2px 1px #241d2880);
+}
+.rooftop-game[data-weather="rain"] .rooftop-shelter {
+  filter: brightness(.74) saturate(.56) drop-shadow(1px 2px 1px #3029295c);
+}
+
+.rooftop-foliage {
+  position: absolute;
+  z-index: 3;
+  width: 37%;
+  max-width: none;
+  transform-origin: 6% 85%;
+  rotate: var(--wind-angle, 6deg);
+  transition: rotate 1.9s ease, filter .7s ease;
+  animation: rooftop-sway 2.9s ease-in-out infinite alternate;
+}
+.rooftop-foliage-overhead { left: -12%; top: -23%; scale: 1 -1; }
+.rooftop-foliage-street { right: -10%; bottom: -20%; width: 31%; scale: -1 1; animation-delay: -1.5s; }
+.rooftop-game[data-weather="night"] .rooftop-foliage { filter: brightness(.57) saturate(.8); }
+.rooftop-game[data-weather="rain"] .rooftop-foliage { filter: brightness(.73) saturate(.62); }
+.rooftop-rain {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  overflow: hidden;
+  mask-image: radial-gradient(ellipse 9% 9% at 77% 39%, transparent 64%, #000);
+}
+.rooftop-rain i {
+  position: absolute;
+  top: -16%;
+  width: 1px;
+  height: 8%;
+  background: linear-gradient(transparent, #d4e7f5b2);
+  rotate: 14deg;
+  animation: rooftop-rain var(--rain-speed) var(--rain-delay) linear infinite;
+}
 .rooftop-roof {
   position: absolute;
   width: 44px;
@@ -96,6 +237,9 @@
   width: clamp(50px, 13%, 112px);
   aspect-ratio: 1;
   border-radius: 50%;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 .rooftop-cat[aria-disabled="false"] { cursor: pointer; }
 .rooftop-cat[aria-disabled="false"]:hover .rooftop-cat-pose { filter: drop-shadow(0 2px 2px #2c1a2680) brightness(1.12); }
@@ -108,27 +252,51 @@
   filter: drop-shadow(0 2px 2px #2c1a2680);
 }
 .rooftop-cat:is([data-activity="awake"], [data-activity="waking"]) .rooftop-cat-pose { background-position: 100% 0; }
-.rooftop-cat[data-activity="jump"] { will-change: transform; }
-.rooftop-cat[data-activity="jump"] .rooftop-cat-pose { background-position: 0 100%; }
+.rooftop-cat[data-activity="travel"] { will-change: transform; }
+.rooftop-cat[data-activity="travel"] .rooftop-cat-pose { background-position: 0 100%; }
+.rooftop-cat[data-stride="leap"] .rooftop-cat-pose { translate: 0 16%; }
+.rooftop-cat:is([data-stride="one"], [data-stride="two"], [data-stride="three"], [data-stride="land"], [data-gesture], [data-activity="grooming"]) .rooftop-cat-pose {
+  background-image: url("/images/rooftop/cat-motion.webp");
+  background-size: 300% 200%;
+}
+.rooftop-cat[data-stride="one"] .rooftop-cat-pose { background-position: 0 0; }
+.rooftop-cat[data-stride="two"] .rooftop-cat-pose { background-position: 50% 0; }
+.rooftop-cat[data-stride="three"] .rooftop-cat-pose { background-position: 100% 0; }
+.rooftop-cat[data-stride="land"] .rooftop-cat-pose { background-position: 0 100%; }
+.rooftop-cat:is([data-gesture="groom"], [data-activity="grooming"]) .rooftop-cat-pose {
+  background-position: 50% 100%;
+  animation: rooftop-groom 550ms ease-in-out infinite alternate;
+}
+.rooftop-cat[data-gesture="stretch"] .rooftop-cat-pose { background-position: 100% 100%; animation: rooftop-stretch .8s ease-out both; }
+.rooftop-cat:is([data-pace="walk"], [data-activity="gazing"], [data-activity="settling"]) .rooftop-cat-pose {
+  background-image: url("/images/rooftop/cat-relaxed.webp");
+  background-size: 300% 200%;
+}
+.rooftop-cat[data-pace="walk"] .rooftop-cat-pose { background-position: 50% 0; }
+.rooftop-cat[data-pace="walk"][data-stride="one"] .rooftop-cat-pose { background-position: 0 0; }
+.rooftop-cat[data-pace="walk"][data-stride="three"] .rooftop-cat-pose { background-position: 100% 0; }
+.rooftop-cat[data-activity="gazing"] .rooftop-cat-pose {
+  background-position: 50% 100%;
+  animation: rooftop-watch 2.5s step-end both;
+}
+.rooftop-cat[data-activity="settling"] .rooftop-cat-pose {
+  background-position: 100% 100%;
+  transform-origin: center 81%;
+  animation: rooftop-settle 950ms ease-out both;
+}
 .rooftop-cat[data-activity="eat"] .rooftop-cat-pose {
   background-position: 100% 100%;
   translate: calc(-24% * var(--cat-facing)) 5%;
   animation: rooftop-nibble 400ms ease-in-out infinite alternate;
 }
 .rooftop-cat[data-activity="asleep"] .rooftop-cat-pose { animation: rooftop-breathe 2s ease-in-out infinite alternate; }
-
-.rooftop-zzz {
-  position: absolute;
-  right: 11%;
-  top: 11%;
-  color: #fff5dc;
-  font-size: clamp(13px, 2.7vw, 25px);
-  font-weight: 800;
-  letter-spacing: .04em;
-  text-shadow: 0 1px 4px #432f3c;
-  animation: rooftop-nap 2s ease-in-out infinite alternate;
+.rooftop-cat[data-activity="petting"] { cursor: grabbing; }
+.rooftop-cat[data-activity="petting"] .rooftop-cat-pose {
+  background: url("/images/rooftop/cat-petting.webp") center / 100% 100% no-repeat;
+  transform-origin: center 82%;
+  animation: rooftop-lean 1.45s ease-in-out infinite alternate;
 }
-.rooftop-zzz span { position: relative; top: -.23em; font-size: .75em; }
+
 
 .rooftop-fish {
   position: absolute;
@@ -147,15 +315,45 @@
   .rooftop-status { font-size: 13px; }
 }
 
+@media (max-width: 680px) {
+  .rooftop-toolbar { grid-template-columns: minmax(0, 1fr) auto; }
+  .rooftop-weather { grid-column: 1 / -1; }
+  .rooftop-weather-button { min-height: 42px; }
+  .rooftop-utilities { gap: 6px; }
+  .rooftop-meter { gap: 4px; font-size: 11px; }
+  .rooftop-meter progress { width: clamp(38px, 12vw, 72px); }
+}
+
 @media (max-width: 680px) and (orientation: portrait) {
   .rooftop-scene { height: min(100cqh, 87cqw); }
 }
 
 @keyframes rooftop-nibble { to { translate: calc(-24% * var(--cat-facing)) 8%; } }
 @keyframes rooftop-breathe { to { scale: 1 1.035; } }
-@keyframes rooftop-nap { to { translate: 10% -22%; opacity: .57; } }
+@keyframes rooftop-lean {
+  from { rotate: 0deg; translate: 0 0; }
+  to { rotate: calc(3deg * var(--cat-facing)); translate: calc(2% * var(--cat-facing)) 0; }
+}
+@keyframes rooftop-watch {
+  0%, 83% { background-position: 0 100%; }
+  22%, 100% { background-position: 50% 100%; }
+}
+@keyframes rooftop-settle {
+  from { scale: 1 .99; }
+  to { scale: 1 .92; }
+}
 @keyframes rooftop-fish-life { 0% { opacity: 0; scale: .55; } 2%, 86% { opacity: 1; scale: 1; } 100% { opacity: 0; } }
 @keyframes rooftop-fish-meal { 60% { opacity: 1; } 100% { scale: .45; opacity: 0; } }
+@keyframes rooftop-smoke {
+  0% { opacity: 0; transform: translate(0, 0) scale(.35); }
+  20% { opacity: .87; }
+  100% { opacity: 0; transform: translate(var(--wind-drift, 16px), -7cqh) scale(2.65); }
+}
+@keyframes rooftop-sway { from { translate: 0 -1%; } to { translate: 2% 1%; } }
+@keyframes rooftop-rain { to { translate: -9cqw 118cqh; } }
+@keyframes rooftop-twinkle { to { opacity: .4; } }
+@keyframes rooftop-groom { to { translate: 0 1.8%; rotate: -1.8deg; } }
+@keyframes rooftop-stretch { 45% { scale: 1.08 .94; translate: 2% 1%; } }
 
 @media (prefers-reduced-motion: reduce) {
   .rooftop-game *, .rooftop-meter progress::-webkit-progress-value { animation: none !important; transition: none !important; }

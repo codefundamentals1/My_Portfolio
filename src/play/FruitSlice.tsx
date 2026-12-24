@@ -6,9 +6,15 @@ export function FruitSlice() {
   const gameRef = useRef(createRound());
   const pointer = useRef<{ id: number; point: Point } | null>(null);
   const lastCut = useRef(-Infinity);
+  const audioContext = useRef<AudioContext | null>(null);
+  const sliceSound = useRef<AudioBuffer | null>(null);
   const [phase, setPhase] = useState<"ready" | "playing" | "finished">("ready");
   const [clock, setClock] = useState(roundSeconds);
   const [score, setScore] = useState(0);
+
+  useEffect(() => () => {
+    void audioContext.current?.close().catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -59,6 +65,16 @@ export function FruitSlice() {
   }, [phase]);
 
   function start() {
+    if (!audioContext.current && typeof AudioContext !== "undefined") {
+      const context = new AudioContext();
+      audioContext.current = context;
+      void fetch("/audio/fruit-slice.mp3")
+        .then((response) => response.arrayBuffer())
+        .then((bytes) => context.decodeAudioData(bytes))
+        .then((buffer) => { sliceSound.current = buffer; })
+        .catch(() => undefined);
+    }
+    void audioContext.current?.resume().catch(() => undefined);
     gameRef.current = createRound();
     pointer.current = null;
     lastCut.current = -Infinity;
@@ -73,7 +89,15 @@ export function FruitSlice() {
     const now = performance.now();
     if (now - lastCut.current > 135) game.trail = [];
     lastCut.current = now;
+    const previousScore = game.score;
     cut(game, from, to, bounds.width, bounds.height);
+    const context = audioContext.current;
+    if (game.score > previousScore && context?.state === "running" && sliceSound.current) {
+      const sound = context.createBufferSource();
+      sound.buffer = sliceSound.current;
+      sound.connect(context.destination);
+      sound.start();
+    }
     setScore(game.score);
   }
 

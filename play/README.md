@@ -9,4 +9,4 @@ Avatar Studio uses the portrait frames shipped in the static build. Slide Puzzle
 
 Avatar Studio’s splash sound is [Quick Wet Splat by JustInvoke](https://sfxfree.com/sound/fs-147017-quick-wet-splat), released under CC0 1.0.
 
-Rooftop Cat runs locally and uses the neighborhood illustration and four-pose cat sprite sheet in `public/images/rooftop/`.
+Rooftop Cat’s weather, wind, feeding, and shelter behavior run in the browser. Its neighborhood illustration, cat sprite sheets, and maple foliage are in `public/images/rooftop/`.
