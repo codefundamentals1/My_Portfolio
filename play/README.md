@@ -1,8 +1,8 @@
 # Play Zone
 
 - Run `npm ci` and `npm run dev`, then enter through the portfolio button or open `/play/` on the dev server.
-- `npm run build` builds the portfolio and its local Play Zone page into `dist/`. The production portfolio button points to `https://play.anishraja.com/`.
-- `npm run build:play` builds a standalone static site into `dist-play/`. Publish that directory at the root of `play.anishraja.com` and configure the subdomain and TLS in the static host. No route rewrites, API server, or runtime credentials are necessary.
+- For the shared Vercel project, attach `www.anishraja.com` and `play.anishraja.com` to the Production environment. The root `vercel.json` builds both pages with `npm run build` and serves `dist/`. The portfolio button goes to `https://play.anishraja.com/play/`. The same config redirects only the play subdomain’s root to `/play/`.
+- For a separate static deployment, `npm run build:play` produces `dist-play/`. Publish that directory at the root of the play host and set `VITE_PLAY_ZONE_URL` on the portfolio build to the standalone URL.
 - Set `VITE_PLAY_ZONE_URL` on the portfolio build or `VITE_PORTFOLIO_URL` on the Play Zone build only when their destinations differ from the defaults above. Leave them blank in a local `.env.local` to keep development links on the same server. These values are public and embedded at build time. Commit `.env.example` and keep actual env files and build output out of Git.
 
 Avatar Studio uses the portrait frames shipped in the static build. Slide Puzzle generates solvable 3 × 3 and 4 × 4 boards. Fruit Slice simulates fruit and swipe collisions on a canvas. Pizza Machine animates each step from dough to the conveyor and counts simulated sales. All interactions run in the visitor’s browser.
