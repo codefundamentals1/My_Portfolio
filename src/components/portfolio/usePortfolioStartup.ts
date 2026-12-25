@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { faces, loadPortfolioImage, preloadPortrait, stickers } from "./portfolioAssets";
+import { FALCON_ASSETS } from "./tiaRoaming";
 
 const fontStyles = [
   "400 16px Geist",
@@ -16,6 +17,7 @@ const fontStyles = [
 
 const startupTasks = [
   ...Object.values(faces).map((src) => () => preloadPortrait(src)),
+  ...Object.values(FALCON_ASSETS).map((src) => () => loadPortfolioImage(src)),
   ...stickers.map(({ src }) => () => loadPortfolioImage(src)),
   ...fontStyles.map((font) => () => document.fonts?.load(font)),
 ];
@@ -41,7 +43,7 @@ export function usePortfolioStartup() {
     const minimum = window.setTimeout(() => {
       minimumElapsed = true;
       if (completed === startupTasks.length) finish();
-    }, 2_000);
+    }, 900);
 
     const run = async () => {
       while (active && next < startupTasks.length) {
