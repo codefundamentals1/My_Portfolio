@@ -1,0 +1,592 @@
+.chai-actions { gap: 8px; }
+
+.chai-world {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  container-type: size;
+  border: 1px solid var(--arcade-border);
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 50% 45%, #3d241b 0%, #160f0d 82%);
+}
+
+.chai-stage {
+  position: relative;
+  isolation: isolate;
+  width: min(100cqw, calc(100cqh * 16 / 9));
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #1a130e;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.chai-plate { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+.chai-warm-wash {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 68% 48% at 50% 62%, rgba(255, 198, 122, 0.14), transparent 70%),
+    linear-gradient(180deg, rgba(255, 185, 100, 0.04) 0%, rgba(42, 22, 10, 0.16) 100%);
+  mix-blend-mode: soft-light;
+}
+
+/* Warm golden dust motes floating beneath Edison bulbs */
+.chai-motes { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.chai-motes i {
+  position: absolute;
+  width: 0.45%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 228, 150, 0.72);
+  box-shadow: 0 0 8px rgba(255, 210, 108, 0.85);
+  animation: chai-mote-drift 6.5s ease-in-out infinite alternate;
+}
+
+/* Interactive smiling anime customer tucked cleanly behind outer wooden counter rail */
+.chai-customer {
+  position: absolute;
+  left: 71.0%;
+  top: 39.2%;
+  width: 14.8%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  cursor: pointer;
+  animation: chai-breathe 3.6s ease-in-out infinite;
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 360ms ease;
+}
+.chai-customer:hover .chai-customer-svg {
+  filter: sepia(0.1) brightness(1.02) drop-shadow(0 6px 14px rgba(255, 218, 130, 0.38));
+}
+.chai-customer[data-entering="true"] { opacity: 0; transform: translateX(28%); }
+.chai-customer[data-mood="happy"] { animation: chai-happy-bounce 0.55s ease-in-out infinite alternate; }
+.chai-customer[data-mood="chat"] { animation: chai-nod 0.48s ease-in-out; }
+.chai-customer[data-mood="gasp"] { animation: chai-gasp-shake 0.35s ease-in-out 2; }
+.chai-customer-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  clip-path: inset(0 0 18% 0);
+  filter: sepia(0.14) saturate(0.92) brightness(0.9) drop-shadow(0 6px 12px rgba(24, 10, 4, 0.34));
+}
+
+.chai-cust-hearts {
+  position: absolute;
+  top: -8%;
+  right: 12%;
+  display: flex;
+  gap: 6px;
+  color: #ff9eb5;
+  font-size: clamp(12px, 1.4cqw, 18px);
+  pointer-events: none;
+  animation: chai-reward-float 1.2s ease-out infinite;
+}
+
+.chai-speech {
+  position: absolute;
+  top: -6%;
+  right: 78%;
+  min-width: max-content;
+  max-width: 162%;
+  padding: 5px 11px;
+  border-radius: 14px;
+  background: rgba(255, 244, 218, 0.94);
+  border: 1.5px solid rgba(110, 62, 32, 0.72);
+  color: #361d0e;
+  font-size: clamp(9px, 1.0cqw, 12px);
+  font-weight: 650;
+  line-height: 1.25;
+  box-shadow: 0 5px 16px rgba(18, 8, 2, 0.3);
+}
+.chai-speech::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  bottom: 8px;
+  width: 10px;
+  height: 10px;
+  background: rgba(255, 244, 218, 0.94);
+  border-right: 1.5px solid rgba(110, 62, 32, 0.72);
+  border-top: 1.5px solid rgba(110, 62, 32, 0.72);
+  transform: rotate(45deg);
+}
+.chai-speech[data-mood="happy"] { background: #fff3bd; border-color: #b5651d; }
+.chai-speech[data-mood="gasp"] { background: #ffe4dc; border-color: #b83227; color: #5c1912; }
+
+/* Chalk order cleanly inside left chalkboard */
+.chai-chalk-order {
+  position: absolute;
+  left: 7.4%;
+  top: 56.2%;
+  width: 9.8%;
+  transform: rotate(-4deg);
+  z-index: 4;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 1px;
+  color: rgba(246, 240, 222, 0.95);
+  font-family: ui-rounded, system-ui, sans-serif;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  line-height: 1.12;
+}
+.chalk-name { font-size: clamp(7.5px, 0.88cqw, 11px); opacity: 0.86; }
+.chai-chalk-order strong { font-size: clamp(9.5px, 1.24cqw, 15.5px); font-weight: 800; color: #ffe8a3; }
+.chalk-cup { font-size: clamp(7.5px, 0.86cqw, 11px); color: #f6e7c5; }
+.chalk-meta { margin-top: 2px; font-size: clamp(7px, 0.78cqw, 9.5px); color: #d7f68f; font-family: ui-monospace, monospace; }
+
+.chai-shadows { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.chai-shadows span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(16, 7, 2, 0.72) 0%, rgba(16, 7, 2, 0.34) 55%, transparent 100%);
+  filter: blur(3px);
+}
+
+.chai-gas-pipe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+  mask-image: linear-gradient(180deg, #000 0%, #000 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 92%, transparent 100%);
+}
+
+.chai-prop {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  filter: sepia(0.06) saturate(1.06) brightness(0.94) contrast(1.03);
+}
+.chai-prop-btn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: grab;
+  transition:
+    left 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    top 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 340ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 180ms ease;
+  touch-action: none;
+}
+.chai-prop-btn:active { cursor: grabbing; }
+.chai-prop-btn img { display: block; width: 100%; height: auto; pointer-events: none; }
+.chai-prop-btn:hover { filter: sepia(0.04) saturate(1.12) brightness(1.04) drop-shadow(0 0 12px rgba(255, 222, 138, 0.58)); }
+.chai-prop-btn[data-hint="true"] { filter: sepia(0.02) saturate(1.14) brightness(1.08) drop-shadow(0 0 14px rgba(255, 214, 102, 0.88)); }
+
+/* Left counter positions (water jug cleanly clear of chalkboard bottom!) */
+.chai-water-jug   { left: 9.2%;  top: 86.2%; width: 8.2%;  z-index: 3; }
+.chai-milk-jug    { left: 4.8%;  top: 90.8%; width: 8.6%;  z-index: 5; }
+.chai-tea-jar     { left: 20.0%; top: 83.2%; width: 9.6%;  z-index: 4; }
+.chai-sugar-jar   { left: 28.8%; top: 80.8%; width: 7.2%;  z-index: 3; }
+.chai-ginger      { left: 21.8%; top: 93.8%; width: 10.6%; z-index: 6; }
+.chai-cardamom    { left: 31.8%; top: 92.2%; width: 7.2%;  z-index: 6; }
+
+/* Rich animated pouring streams & falling particles for ALL 6 ingredients */
+.chai-drop-fx {
+  position: absolute;
+  left: 48.4%;
+  top: 47.0%;
+  width: 6.4%;
+  height: 15.8%;
+  transform: translateX(-50%);
+  z-index: 19;
+  pointer-events: none;
+}
+.chai-stream-svg { width: 100%; height: 100%; overflow: visible; }
+.chai-ribbon-path { transform-origin: top center; animation: chai-ribbon-flow 0.66s ease-out both; }
+.chai-droplet {
+  position: absolute;
+  bottom: 2%;
+  width: 14%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 250, 238, 0.9);
+  animation: chai-splash-dot 0.45s ease-out infinite;
+}
+.chai-droplet:nth-child(2) { left: 26%; }
+.chai-droplet:nth-child(3) { left: 62%; animation-delay: 0.14s; }
+.chai-droplet:nth-child(4) { left: 42%; animation-delay: 0.28s; }
+
+/* Distinct golden sliced ginger coins arcing from grounded wooden board into saucepan! */
+.chai-ginger-arc {
+  position: absolute;
+  left: 22%;
+  top: 82%;
+  width: 30%;
+  height: 36%;
+  pointer-events: none;
+  z-index: 20;
+}
+.chai-ginger-arc i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 9%;
+  height: 8%;
+  border-radius: 50%;
+  background: #f0c869;
+  border: 1.5px solid #8c5c20;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+  animation: chai-ginger-toss 0.68s cubic-bezier(0.25, 0.7, 0.4, 1) forwards;
+}
+.chai-ginger-arc i:nth-child(2) { animation-delay: 90ms; }
+.chai-ginger-arc i:nth-child(3) { animation-delay: 180ms; }
+.chai-ginger-arc i:nth-child(4) { animation-delay: 270ms; }
+
+.chai-drop-fx i { position: absolute; top: 0; animation: chai-grain-fall 0.62s ease-in forwards; }
+.chai-drop-flakes-tea i { width: 16%; height: 10%; border-radius: 2px; background: #2c1406; border: 1px solid #824d26; box-shadow: 0 0 3px rgba(0,0,0,0.55); }
+.chai-drop-grains-sugar i { width: 13%; height: 9%; border-radius: 2px; background: #ffffff; border: 1px solid #e6d5b8; box-shadow: 0 0 6px #fff; }
+.chai-drop-slices-ginger i { width: 24%; height: 12%; border-radius: 50%; background: #e8be66; border: 1.2px solid #8a5b22; }
+.chai-drop-pods-cardamom i { width: 22%; height: 14%; border-radius: 55% 28%; background: #84b848; border: 1px solid #2e4714; }
+
+/* Stove, flame & diegetic 3s brass countdown timer dial */
+.chai-stove { left: 50.0%; top: 90.0%; width: 22.8%; z-index: 5; pointer-events: none; }
+
+.chai-knob-hitbox {
+  position: absolute;
+  left: 45.7%;
+  top: 80.8%;
+  width: 5.4%;
+  height: 9.0%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  z-index: 10;
+  cursor: pointer;
+}
+.chai-knob-hitbox[data-hint="true"] {
+  box-shadow: 0 0 0 3px rgba(255, 214, 102, 0.92), 0 0 18px rgba(255, 194, 70, 0.85);
+  animation: chai-knob-pulse 1.3s ease-in-out infinite;
+}
+.chai-knob-hitbox[data-on="true"] { box-shadow: 0 0 14px rgba(64, 169, 255, 0.65); }
+.chai-knob-hitbox[data-urgent="true"] {
+  box-shadow: 0 0 0 4px #d7f68f, 0 0 22px rgba(215, 246, 143, 0.95);
+  animation: chai-knob-pulse 0.55s ease-in-out infinite;
+}
+
+.chai-burner-glow {
+  position: absolute;
+  left: 50.9%;
+  top: 70.5%;
+  width: 8.6%;
+  height: 6.4%;
+  transform: translate(-50%, -50%);
+  z-index: 6;
+  pointer-events: none;
+}
+.chai-stove-heat-pool {
+  position: absolute;
+  inset: -40% -65%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(64, 169, 255, 0.36) 0%, rgba(255, 146, 56, 0.16) 45%, transparent 72%);
+  animation: chai-heat-pulse 0.6s ease-in-out infinite alternate;
+}
+.chai-flame-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 7px rgba(72, 178, 255, 0.92)); }
+.chai-flame-jet { transform-origin: center bottom; animation: chai-jet-flicker 0.2s ease-in-out infinite alternate; }
+
+/* Diegetic brass 3-second countdown dial anchored cleanly at the stove's upper-left rim */
+.chai-timer-dial {
+  position: absolute;
+  left: 42.2%;
+  top: 68.5%;
+  width: 4.5%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: rgba(24, 16, 10, 0.9);
+  border: 1.5px solid #c99d57;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  display: grid;
+  place-items: center;
+  z-index: 12;
+  pointer-events: none;
+}
+.chai-timer-dial svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.chai-timer-track { fill: none; stroke: rgba(255, 255, 255, 0.16); stroke-width: 4; }
+.chai-timer-arc { fill: none; stroke: #ffd166; stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 100ms linear; }
+.chai-timer-dial strong { color: #fff3c9; font: 800 clamp(8px, 1.0cqw, 12px)/1 ui-monospace, monospace; }
+.chai-timer-dial[data-ready="true"] { border-color: #d7f68f; box-shadow: 0 0 14px rgba(215, 246, 143, 0.72); animation: chai-knob-pulse 0.7s ease-in-out infinite; }
+.chai-timer-dial[data-ready="true"] .chai-timer-arc { stroke: #d7f68f; }
+.chai-timer-dial[data-danger="true"] { border-color: #ff6b5a; box-shadow: 0 0 16px rgba(255, 107, 90, 0.85); }
+.chai-timer-dial[data-danger="true"] .chai-timer-arc { stroke: #ff6b5a; }
+
+/* Saucepan & persistent floating ingredients inside brewing chai */
+.chai-saucepan { left: 53.6%; top: 72.2%; width: 17.6%; z-index: 7; }
+.chai-saucepan[data-straining="glass"]  { left: 69.2%; top: 66.0%; transform: translate(-50%, -100%) rotate(28deg); z-index: 18; }
+.chai-saucepan[data-straining="kulhad"] { left: 75.8%; top: 66.5%; transform: translate(-50%, -100%) rotate(28deg); z-index: 18; }
+
+.chai-pan-liquid {
+  position: absolute;
+  left: 31.8%;
+  top: 23.0%;
+  width: 44.5%;
+  height: 22.0%;
+  border-radius: 50%;
+  opacity: 0.94;
+  transition: background-color 420ms ease, transform 320ms ease;
+  pointer-events: none;
+  overflow: hidden;
+  box-shadow: inset 0 4px 10px rgba(42, 20, 8, 0.42), inset 0 -2px 5px rgba(255, 246, 228, 0.3);
+}
+.chai-pan-liquid[data-boiling="true"] { box-shadow: 0 0 0 3px rgba(255, 240, 206, 0.58), inset 0 -3px 8px rgba(48, 22, 8, 0.25); }
+
+.chai-float-tea i, .chai-float-ginger i, .chai-float-cardamom i {
+  position: absolute;
+  animation: chai-bob 2.2s ease-in-out infinite alternate;
+}
+.chai-float-tea i { width: 7%; height: 12%; border-radius: 2px; background: #321809; opacity: 0.85; }
+.chai-float-tea i:nth-child(1) { left: 22%; top: 38%; }
+.chai-float-tea i:nth-child(2) { left: 46%; top: 26%; }
+.chai-float-tea i:nth-child(3) { left: 66%; top: 44%; }
+.chai-float-tea i:nth-child(4) { left: 34%; top: 62%; }
+.chai-float-tea i:nth-child(5) { left: 56%; top: 58%; }
+
+.chai-float-ginger i { width: 17%; height: 24%; border-radius: 50%; background: #e8be66; border: 1px solid #966628; }
+.chai-float-ginger i:nth-child(1) { left: 26%; top: 42%; }
+.chai-float-ginger i:nth-child(2) { left: 58%; top: 32%; animation-delay: 0.5s; }
+
+.chai-float-cardamom i { width: 14%; height: 22%; border-radius: 55% 30%; background: #7aa348; border: 1px solid #354d1a; }
+.chai-float-cardamom i:nth-child(1) { left: 18%; top: 48%; }
+.chai-float-cardamom i:nth-child(2) { left: 48%; top: 56%; animation-delay: 0.35s; }
+.chai-float-cardamom i:nth-child(3) { left: 68%; top: 34%; animation-delay: 0.7s; }
+
+.chai-liquid-ripple {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 30%;
+  height: 44%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 250, 232, 0.78);
+  transform: translate(-50%, -50%) scale(0.3);
+  animation: chai-ripple 0.65s ease-out forwards;
+}
+.chai-simmer-ring {
+  position: absolute;
+  inset: 14% 10%;
+  border-radius: 50%;
+  border: 2.5px dashed rgba(255, 246, 224, 0.78);
+  animation: chai-simmer-spin 2.2s linear infinite;
+}
+
+.chai-steam-plume {
+  position: absolute;
+  left: 18%;
+  top: -62%;
+  width: 42%;
+  height: 92%;
+  display: flex;
+  justify-content: space-around;
+  pointer-events: none;
+}
+.chai-steam-plume i {
+  width: 24%;
+  height: 82%;
+  border-radius: 999px;
+  background: rgba(255, 252, 244, 0.64);
+  filter: blur(6px);
+  animation: chai-steam 1.8s ease-out infinite;
+}
+.chai-steam-plume[data-heavy="true"] i { background: rgba(255, 254, 248, 0.88); }
+.chai-steam-plume i:nth-child(2) { animation-delay: 0.45s; }
+.chai-steam-plume i:nth-child(3) { animation-delay: 0.9s; }
+.chai-steam-plume i:nth-child(4) { animation-delay: 1.35s; }
+
+.chai-spoon { left: 37.8%; top: 92.8%; width: 9.2%; z-index: 8; transform: translate(-50%, -100%) rotate(-10deg); }
+.chai-spoon[data-stirring="true"] { left: 50.6%; top: 63.0%; z-index: 16; animation: chai-stir-orbit 0.9s ease-in-out both; }
+
+.chai-spill-clean {
+  position: absolute;
+  left: 50.8%;
+  top: 74.0%;
+  transform: translate(-50%, -50%);
+  width: 18%;
+  height: 11%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 224, 170, 0.7);
+  background: radial-gradient(ellipse, #b87c4a 0%, #6f4021 75%, transparent 100%);
+  color: #fff6e0;
+  font-size: clamp(9px, 1cqw, 12px);
+  font-weight: 800;
+  z-index: 14;
+  cursor: pointer;
+}
+
+.chai-strainer {
+  left: 68.5%;
+  top: 89.5%;
+  width: 11.6%;
+  z-index: 6;
+  pointer-events: none;
+  transition: left 360ms cubic-bezier(0.22, 1, 0.36, 1), top 360ms cubic-bezier(0.22, 1, 0.36, 1), width 360ms ease;
+}
+.chai-strainer[data-straining="glass"]  { left: 74.2%; top: 68.0%; width: 9.2%; z-index: 15; }
+.chai-strainer[data-straining="kulhad"] { left: 80.8%; top: 68.5%; width: 9.2%; z-index: 15; }
+
+.chai-pour-out {
+  position: absolute;
+  top: 63.5%;
+  width: 0.95%;
+  height: 15%;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #c27840, #8a4a20);
+  z-index: 14;
+  pointer-events: none;
+  animation: chai-ribbon-flow 0.9s ease-out both;
+}
+.chai-pour-out[data-target="glass"]  { left: 73.8%; }
+.chai-pour-out[data-target="kulhad"] { left: 80.4%; }
+
+.chai-glass       { left: 74.2%; top: 81.2%; width: 5.4%; z-index: 5; }
+.chai-kulhad      { left: 80.8%; top: 82.6%; width: 6.2%; z-index: 5; }
+.chai-rusk-jar    { left: 86.8%; top: 83.5%; width: 7.9%; z-index: 4; pointer-events: none; }
+.chai-biscuit-jar { left: 93.8%; top: 89.8%; width: 10.0%; z-index: 6; pointer-events: none; }
+
+.chai-cup-chai {
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 14%;
+  border-radius: 3px 3px 8px 8px;
+  background: linear-gradient(180deg, #d79c63 0%, #9b5a2e 100%);
+  pointer-events: none;
+  transform-origin: bottom center;
+  transform: scaleY(0);
+  opacity: 0;
+  transition: transform 760ms ease-out, opacity 240ms ease;
+}
+.chai-cup-chai[data-filling="true"],
+.chai-cup-chai[data-full="true"] { transform: scaleY(1); opacity: 0.94; }
+.chai-cup-chai-glass  { height: 58%; }
+.chai-cup-chai-kulhad { top: 18%; height: 22%; bottom: auto; border-radius: 50%; transform-origin: center; transform: scale(0); }
+.chai-cup-chai-kulhad[data-filling="true"],
+.chai-cup-chai-kulhad[data-full="true"] { transform: scale(1); }
+
+/* Delicate rising hot chai steam above freshly poured glass / kulhad */
+.chai-cup-steam {
+  position: absolute;
+  left: 22%;
+  top: -42%;
+  width: 56%;
+  height: 48%;
+  display: flex;
+  justify-content: space-around;
+  pointer-events: none;
+}
+.chai-cup-steam i {
+  width: 28%;
+  height: 90%;
+  border-radius: 999px;
+  background: rgba(255, 250, 238, 0.62);
+  filter: blur(4px);
+  animation: chai-steam 1.7s ease-out infinite;
+}
+.chai-cup-steam i:nth-child(2) { animation-delay: 0.7s; }
+
+/* Reward pill positioned cleanly over served cup, NEVER blocking customer's happy face! */
+.chai-paid-toast {
+  position: absolute;
+  left: 78%;
+  top: 66%;
+  transform: translate(-50%, -50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(25, 19, 12, 0.92);
+  border: 1px solid #ffd485;
+  color: #ffe8a3;
+  font: 800 clamp(14px, 1.8cqw, 22px)/1 ui-monospace, monospace;
+  z-index: 24;
+  pointer-events: none;
+  animation: chai-reward-float 1.6s ease-out both;
+}
+
+.chai-whisper {
+  position: absolute;
+  left: 50%;
+  bottom: 1.8%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(18, 12, 8, 0.72);
+  color: #f6e7cb;
+  font-size: clamp(10px, 1.1cqw, 13px);
+  white-space: nowrap;
+  max-width: 92%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 12;
+  pointer-events: none;
+}
+
+@keyframes chai-ginger-toss {
+  0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
+  48%  { transform: translate(160%, -410%) rotate(95deg); opacity: 1; }
+  100% { transform: translate(290%, -265%) rotate(190deg); opacity: 0; }
+}
+@keyframes chai-simmer-spin { to { transform: rotate(360deg); } }
+@keyframes chai-mote-drift { from { transform: translate(0, 0); opacity: 0.35; } to { transform: translate(12px, -18px); opacity: 0.95; } }
+@keyframes chai-breathe { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-3px); } }
+@keyframes chai-happy-bounce { from { transform: translateX(-50%) translateY(0); } to { transform: translateX(-50%) translateY(-8px); } }
+@keyframes chai-nod { 0%, 100% { transform: translateX(-50%) translateY(0); } 45% { transform: translateX(-50%) translateY(5px); } }
+@keyframes chai-gasp-shake { 0%, 100% { transform: translateX(-50%); } 50% { transform: translateX(-48%); } }
+@keyframes chai-bob { from { transform: translate(0, 0); } to { transform: translate(2px, -2px); } }
+@keyframes chai-knob-pulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.1); } }
+@keyframes chai-heat-pulse { from { opacity: 0.75; } to { opacity: 1; } }
+@keyframes chai-jet-flicker { from { transform: scaleY(0.82); opacity: 0.85; } to { transform: scaleY(1.18); opacity: 1; } }
+@keyframes chai-ribbon-flow { 0% { opacity: 0; transform: scaleY(0.1); transform-origin: top; } 22% { opacity: 0.96; transform: scaleY(1); } 82% { opacity: 0.92; transform: scaleY(1); } 100% { opacity: 0; transform: scaleY(0.2); transform-origin: bottom; } }
+@keyframes chai-splash-dot { 0% { transform: translateY(0) scale(0.8); opacity: 0.95; } 100% { transform: translateY(-16px) scale(0.3); opacity: 0; } }
+@keyframes chai-grain-fall { 0% { transform: translateY(0) rotate(0deg); opacity: 0.96; } 85% { opacity: 0.9; } 100% { transform: translateY(108%) rotate(150deg); opacity: 0; } }
+@keyframes chai-ripple { from { transform: translate(-50%, -50%) scale(0.3); opacity: 0.9; } to { transform: translate(-50%, -50%) scale(2.8); opacity: 0; } }
+@keyframes chai-foam-pop { from { transform: scale(0.75); opacity: 0.7; } to { transform: scale(1.18); opacity: 1; } }
+@keyframes chai-steam { from { transform: translateY(10%) scale(0.75); opacity: 0; } 35% { opacity: 0.65; } to { transform: translateY(-48%) scale(1.55); opacity: 0; } }
+@keyframes chai-stir-orbit {
+  0%   { transform: translate(-58%, -102%) rotate(-62deg); }
+  25%  { transform: translate(-42%, -94%)  rotate(-46deg); }
+  50%  { transform: translate(-34%, -102%) rotate(-32deg); }
+  75%  { transform: translate(-46%, -106%) rotate(-48deg); }
+  100% { transform: translate(-58%, -102%) rotate(-62deg); }
+}
+@keyframes chai-reward-float { 0% { opacity: 0; transform: translate(-50%, 10px) scale(0.85); } 20% { opacity: 1; transform: translate(-50%, -8px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -44px) scale(1.05); } }
+
+.chai-rotate-hint { display: none; }
+
+@media (max-width: 680px) {
+  .chai-world { border-radius: 12px; align-content: center; gap: 10px; padding-block: 8px; }
+  .chai-chalk-order { top: 48.0%; }
+  .chalk-meta { font-size: 6px; margin-top: 1px; }
+  .chai-whisper { font-size: 9px; padding: 3px 8px; }
+  .chai-speech { font-size: 8px; padding: 3px 7px; }
+  .chai-rotate-hint {
+    display: block;
+    margin: 0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 224, 150, 0.1);
+    border: 1px solid rgba(255, 224, 150, 0.25);
+    color: rgba(246, 228, 188, 0.78);
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chai-stage * { animation: none !important; transition: none !important; }
+}

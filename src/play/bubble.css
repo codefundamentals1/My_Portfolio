@@ -1,0 +1,75 @@
+.bubble-game {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-height: 0;
+  border: 1px solid var(--arcade-border);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--arcade-panel);
+}
+
+.bubble-actions { gap: 8px; }
+.bubble-hud {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--arcade-border);
+  background: #14172a;
+}
+.bubble-hud > div { display: flex; align-items: baseline; gap: 6px; }
+.bubble-hud dt { color: var(--arcade-muted); font-size: 0.76rem; }
+.bubble-hud dd { margin: 0; color: var(--arcade-accent); font: 700 0.96rem/1.2 ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+.bubble-canvas-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  min-width: 0;
+  container-type: size;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, #232650, #0d1022 72%);
+  padding: 6px;
+}
+
+.bubble-canvas {
+  display: block;
+  width: min(100cqw, calc(100cqh * 0.76));
+  height: min(100cqh, calc(100cqw * 1.3158));
+  border: 1px solid #414a80;
+  border-radius: 12px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.bubble-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+  background: rgba(12, 14, 28, 0.8);
+  backdrop-filter: blur(4px);
+}
+.bubble-overlay h2 { margin: 0; font-size: 1.35rem; font-weight: 800; color: #f6f4ff; }
+.bubble-overlay p { margin: 0; color: #c4c9e8; font-size: 0.9rem; }
+
+.bubble-help {
+  margin: 0;
+  padding: 8px 14px;
+  border-top: 1px solid var(--arcade-border);
+  font-size: 0.8rem;
+  color: var(--arcade-muted);
+  background: #131524;
+}
+
+@media (max-width: 680px) {
+  .bubble-hud { padding: 6px 10px; gap: 6px 10px; }
+  .bubble-help { font-size: 0.72rem; padding: 6px 10px; }
+}

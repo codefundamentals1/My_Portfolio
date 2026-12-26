@@ -16,10 +16,11 @@
 
 .play-header {
   display: grid;
-  grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   min-height: 62px;
+  min-width: 0;
   border-bottom: 1px solid var(--arcade-border);
 }
 .play-brand, .back-link { display: flex; align-items: center; gap: 9px; }
@@ -31,10 +32,34 @@
 .back-link:hover { color: var(--arcade-ink); }
 .play-main { display: grid; min-width: 0; min-height: 0; padding-block: clamp(8px, 1.8vh, 18px); }
 .play-main > div:not([hidden]) { display: grid; min-width: 0; min-height: 0; }
+.play-main > .station { min-height: 0; max-height: 100%; }
 .station { display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; gap: clamp(7px, 1.5vh, 14px); }
 .station-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
 .station-heading h1 { margin: 0; font-size: clamp(1.45rem, 3.2vw, 3.2rem); font-weight: 750; line-height: 1.08; letter-spacing: -.055em; }
 .station-heading p { margin-top: 4px; color: var(--arcade-muted); font-size: clamp(.75rem, 1.5vw, .95rem); line-height: 1.35; }
+.station-fallback {
+  grid-row: 1 / -1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 28px;
+  border: 1px solid var(--arcade-border);
+  border-radius: 16px;
+  background: var(--arcade-panel);
+  text-align: center;
+}
+.station-fallback h2 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.station-fallback p { margin: 0; color: var(--arcade-muted); font-size: 0.9rem; max-width: 34ch; }
+.station-loading-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--arcade-border);
+  border-top-color: var(--arcade-accent);
+  animation: station-spin 0.8s linear infinite;
+}
+@keyframes station-spin { to { transform: rotate(360deg); } }
 .status-led { flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 .station-actions { display: flex; flex: none; }
 .arcade-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 8px 12px; border: 1px solid #444752; border-radius: 7px; background: #232630; font-size: 13px; font-weight: 650; white-space: nowrap; }
@@ -233,7 +258,7 @@
 }
 
 @media (max-height: 455px) and (min-width: 540px) {
-  .play-header { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); grid-template-rows: auto; padding-block: 0; min-height: 48px; }
+  .play-header { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-rows: auto; padding-block: 0; min-height: 48px; }
   .play-header .gradient-menu { grid-column: 2; grid-row: 1; }
   .play-header .back-link { grid-column: 3; grid-row: 1; }
   .station-heading p { margin-top: 2px; }
@@ -242,4 +267,5 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .studio-stage[data-secret="true"] .studio-light { animation: none; }
+  .station-loading-dot { animation: none; border-color: var(--arcade-accent); opacity: 0.6; }
 }
