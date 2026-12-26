@@ -4,9 +4,9 @@ import { links } from "./links";
 
 const socials = [
   { label: "Discord" },
-  { label: "Instagram" },
+  { label: "Instagram", href: links.instagram },
   { label: "GitHub", href: links.github },
-  { label: "X / Twitter" },
+  { label: "X / Twitter", href: links.twitter },
 ];
 
 const crew: CrewMember[] = [

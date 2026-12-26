@@ -2,12 +2,15 @@ import { useEffect, useState } from "react";
 import { faces, loadPortfolioImage, preloadPortrait, stickers } from "./portfolioAssets";
 import { FALCON_ASSETS } from "./tiaRoaming";
 
-const fontStyles = [
+const criticalFonts = [
   "400 16px Geist",
-  "500 16px Geist",
   "600 16px Geist",
-  '700 24px "Cabinet Grotesk"',
   '800 32px "Cabinet Grotesk"',
+];
+
+const backgroundFonts = [
+  "500 16px Geist",
+  '700 24px "Cabinet Grotesk"',
   '400 16px "Geist Mono"',
   '500 16px "Geist Mono"',
   "300 16px Kanit",
@@ -15,11 +18,30 @@ const fontStyles = [
   "900 32px Kanit",
 ];
 
-const startupTasks = [
-  ...Object.values(faces).map((src) => () => preloadPortrait(src)),
-  ...Object.values(FALCON_ASSETS).map((src) => () => loadPortfolioImage(src)),
+function withTimeout<T>(factory: () => Promise<T> | undefined, ms: number): Promise<void> {
+  return new Promise((resolve) => {
+    const timer = window.setTimeout(resolve, ms);
+    Promise.resolve()
+      .then(() => factory())
+      .catch(() => undefined)
+      .finally(() => {
+        window.clearTimeout(timer);
+        resolve();
+      });
+  });
+}
+
+// Keep the initial splash fast and resilient: block only on critical hero assets.
+const criticalTasks = [
+  () => preloadPortrait(faces.rest),
+  () => loadPortfolioImage(FALCON_ASSETS.perch, 2500),
+  ...criticalFonts.map((font) => () => document.fonts?.load(font)),
+];
+
+const backgroundTasks = [
+  ...Object.values(FALCON_ASSETS).filter((src) => src !== FALCON_ASSETS.perch).map((src) => () => loadPortfolioImage(src)),
   ...stickers.map(({ src }) => () => loadPortfolioImage(src)),
-  ...fontStyles.map((font) => () => document.fonts?.load(font)),
+  ...backgroundFonts.map((font) => () => document.fonts?.load(font)),
 ];
 
 export function usePortfolioStartup() {
@@ -27,36 +49,44 @@ export function usePortfolioStartup() {
 
   useEffect(() => {
     let active = true;
-    let next = 0;
+    let finished = false;
     let completed = 0;
     let minimumElapsed = false;
 
+    const warmBackground = () => {
+      let next = 0;
+      const worker = async () => {
+        while (next < backgroundTasks.length) {
+          const task = backgroundTasks[next++];
+          await withTimeout<unknown>(task, 3500);
+        }
+      };
+      for (let i = 0; i < 4; i++) void worker();
+    };
+
     const finish = () => {
-      active = false;
+      if (finished || !active) return;
+      finished = true;
       window.clearTimeout(minimum);
       window.clearTimeout(deadline);
       setReady(true);
+      warmBackground();
     };
 
-    // A slow or unavailable asset should never keep the portfolio closed.
-    const deadline = window.setTimeout(finish, 10_000);
+    // Never leave users staring at the loading screen on slow/blocked CDNs.
+    const deadline = window.setTimeout(finish, 3_200);
     const minimum = window.setTimeout(() => {
       minimumElapsed = true;
-      if (completed === startupTasks.length) finish();
-    }, 900);
+      if (completed === criticalTasks.length) finish();
+    }, 650);
 
-    const run = async () => {
-      while (active && next < startupTasks.length) {
-        const task = startupTasks[next++];
-        await Promise.resolve().then<unknown>(task).catch(() => undefined);
+    criticalTasks.forEach((task) => {
+      void withTimeout<unknown>(task, 2_500).then(() => {
         if (!active) return;
-
         completed++;
-        if (completed === startupTasks.length && minimumElapsed) finish();
-      }
-    };
-
-    for (let i = 0; i < 6; i++) void run();
+        if (completed === criticalTasks.length && minimumElapsed) finish();
+      });
+    });
 
     return () => {
       active = false;
@@ -67,4 +97,3 @@ export function usePortfolioStartup() {
 
   return ready;
 }
-

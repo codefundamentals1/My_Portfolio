@@ -1,64 +1,55 @@
 .gradient-menu {
   --menu-item-size: 44px;
   --menu-wide-size: 138px;
-  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-width: 0;
   max-width: 100%;
-  overflow: hidden;
 }
 
-.gradient-menu::before,
-.gradient-menu::after {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  z-index: 3;
-  width: 24px;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 180ms ease;
-  content: "";
+.gradient-menu-arrow {
+  display: grid;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid var(--arcade-border);
+  border-radius: 999px;
+  color: var(--arcade-ink);
+  background: var(--arcade-panel);
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, opacity 160ms ease;
 }
 
-.gradient-menu::before {
-  left: 0;
-  background: linear-gradient(90deg, #101116 15%, transparent);
+.gradient-menu-arrow:hover:not(:disabled) {
+  border-color: var(--arcade-accent);
+  color: var(--arcade-accent);
+  background: #232633;
 }
 
-.gradient-menu::after {
-  right: 0;
-  background: linear-gradient(270deg, #101116 15%, transparent);
-}
-
-.gradient-menu[data-fade-left="true"]::before,
-.gradient-menu[data-fade-right="true"]::after {
-  opacity: 1;
+.gradient-menu-arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
 }
 
 .gradient-menu ul {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: center;
   gap: 8px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 4px 6px;
-  scroll-padding-inline: 16px;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
+  min-width: 0;
+  padding: 4px 2px;
+  margin: 0;
+  list-style: none;
 }
 
-.gradient-menu ul::-webkit-scrollbar {
-  display: none;
+.gradient-menu li {
+  flex: 0 0 auto;
 }
 
-/* Safe centering without cutting off first items when overflowing */
-.gradient-menu li:first-child { margin-left: auto; }
-.gradient-menu li:last-child { margin-right: auto; }
-.gradient-menu li { flex: 0 0 auto; }
-
-.gradient-menu button {
+.gradient-menu .gradient-menu-pill {
   position: relative;
   isolation: isolate;
   display: grid;
@@ -69,7 +60,8 @@
   border-radius: 999px;
   color: var(--arcade-ink);
   background: var(--arcade-panel);
-  transition: width 320ms ease, border-color 280ms ease;
+  cursor: pointer;
+  transition: width 280ms ease, border-color 220ms ease;
 }
 
 .gradient-menu :is(.gradient-menu-fill, .gradient-menu-glow) {
@@ -78,39 +70,115 @@
   border-radius: inherit;
   background: linear-gradient(45deg, var(--gradient-from), var(--gradient-to));
   opacity: 0;
-  transition: opacity 240ms ease;
+  transition: opacity 220ms ease;
 }
+
 .gradient-menu .gradient-menu-fill { z-index: -1; }
 .gradient-menu .gradient-menu-glow { z-index: -2; transform: translateY(4px); filter: blur(9px); }
+
 .gradient-menu-icon,
-.gradient-menu-title { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity 200ms ease, scale 240ms ease; }
-.gradient-menu-title { color: #15131a; font-size: 12px; font-weight: 750; white-space: nowrap; opacity: 0; scale: .75; }
-.gradient-menu button[aria-pressed="true"] { width: var(--menu-wide-size); border-color: transparent; }
-.gradient-menu button[aria-pressed="true"] .gradient-menu-fill { opacity: 1; }
-.gradient-menu button[aria-pressed="true"] .gradient-menu-glow { opacity: .28; }
-.gradient-menu button[aria-pressed="true"] .gradient-menu-icon { opacity: 0; scale: .75; }
-.gradient-menu button[aria-pressed="true"] .gradient-menu-title { opacity: 1; scale: 1; }
+.gradient-menu-title {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition: opacity 200ms ease, scale 220ms ease;
+}
+
+.gradient-menu-title {
+  padding-inline: 10px;
+  overflow: hidden;
+  color: #15131a;
+  font-size: 12px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0;
+  scale: 0.78;
+}
+
+/* Selected / centered game ALWAYS expands and shows its name on BOTH desktop and mobile */
+.gradient-menu .gradient-menu-pill[aria-pressed="true"] {
+  width: var(--menu-wide-size);
+  border-color: transparent;
+  z-index: 2;
+}
+.gradient-menu .gradient-menu-pill[aria-pressed="true"] .gradient-menu-fill { opacity: 1; }
+.gradient-menu .gradient-menu-pill[aria-pressed="true"] .gradient-menu-glow { opacity: 0.3; }
+.gradient-menu .gradient-menu-pill[aria-pressed="true"] .gradient-menu-icon { opacity: 0; scale: 0.75; }
+.gradient-menu .gradient-menu-pill[aria-pressed="true"] .gradient-menu-title { opacity: 1; scale: 1; }
 
 @media (min-width: 761px) {
-  .gradient-menu button:focus-visible { width: var(--menu-wide-size); }
-  .gradient-menu button:focus-visible .gradient-menu-fill { opacity: 1; }
-  .gradient-menu button:focus-visible .gradient-menu-icon { opacity: 0; scale: .75; }
-  .gradient-menu button:focus-visible .gradient-menu-title { opacity: 1; scale: 1; }
+  .gradient-menu .gradient-menu-pill:focus-visible {
+    width: var(--menu-wide-size);
+    border-color: transparent;
+  }
+  .gradient-menu .gradient-menu-pill:focus-visible .gradient-menu-fill { opacity: 1; }
+  .gradient-menu .gradient-menu-pill:focus-visible .gradient-menu-icon { opacity: 0; scale: 0.75; }
+  .gradient-menu .gradient-menu-pill:focus-visible .gradient-menu-title { opacity: 1; scale: 1; }
 }
 
 @media (min-width: 761px) and (hover: hover) {
-  .gradient-menu button:hover { width: var(--menu-wide-size); border-color: transparent; }
-  .gradient-menu button:hover .gradient-menu-fill { opacity: 1; }
-  .gradient-menu button:hover .gradient-menu-glow { opacity: .28; }
-  .gradient-menu button:hover .gradient-menu-icon { opacity: 0; scale: .75; }
-  .gradient-menu button:hover .gradient-menu-title { opacity: 1; scale: 1; }
+  .gradient-menu .gradient-menu-pill:hover {
+    width: var(--menu-wide-size);
+    border-color: transparent;
+  }
+  .gradient-menu .gradient-menu-pill:hover .gradient-menu-fill { opacity: 1; }
+  .gradient-menu .gradient-menu-pill:hover .gradient-menu-glow { opacity: 0.28; }
+  .gradient-menu .gradient-menu-pill:hover .gradient-menu-icon { opacity: 0; scale: 0.75; }
+  .gradient-menu .gradient-menu-pill:hover .gradient-menu-title { opacity: 1; scale: 1; }
 }
 
+/* Mobile: smooth scroll-snap slider showing 3 slots where the middle item is always chosen */
 @media (max-width: 760px) {
-  .gradient-menu { --menu-wide-size: var(--menu-item-size); grid-column: 1 / -1; }
-  .gradient-menu ul { gap: 8px; padding-inline: 2px; }
-  .gradient-menu button[aria-pressed="true"] .gradient-menu-icon { color: #15131a; opacity: 1; scale: 1; }
-  .gradient-menu button[aria-pressed="true"] .gradient-menu-title { opacity: 0; scale: .7; }
+  .gradient-menu {
+    --menu-item-size: 40px;
+    --menu-wide-size: 122px;
+    --menu-slot-size: 88px;
+    grid-column: 1 / -1;
+    gap: 6px;
+  }
+  .gradient-menu-arrow {
+    width: 34px;
+    height: 34px;
+  }
+  .gradient-menu ul {
+    position: relative;
+    justify-content: flex-start;
+    gap: 0;
+    width: min(100%, calc(var(--menu-slot-size) * 3));
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 6px calc(50% - var(--menu-slot-size) / 2);
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 0;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x;
+  }
+  .gradient-menu ul::-webkit-scrollbar {
+    display: none;
+  }
+  .gradient-menu li {
+    display: grid;
+    place-items: center;
+    flex: 0 0 var(--menu-slot-size);
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+  }
+  .gradient-menu-title {
+    padding-inline: 8px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 370px) {
+  .gradient-menu {
+    --menu-item-size: 38px;
+    --menu-wide-size: 112px;
+    --menu-slot-size: 78px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

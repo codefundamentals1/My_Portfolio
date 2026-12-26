@@ -9,6 +9,7 @@ import {
 } from "react";
 import { RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { GameSoundBank } from "./shared/sound";
+import { usePlayZoneMute } from "./shared/mute";
 import {
   BREW_OVERFLOW_SECONDS,
   BREW_READY_SECONDS,
@@ -207,9 +208,29 @@ const MOTES = Array.from({ length: 10 }, (_, i) => ({
   delay: -(i * 0.7),
 }));
 
+const CHAI_STORAGE_KEY = "pz-record-chai";
+
+function loadChaiRecord(): { cupsSold: number; earnings: number } {
+  try {
+    const raw = window.localStorage.getItem(CHAI_STORAGE_KEY);
+    if (!raw) return { cupsSold: 0, earnings: 0 };
+    const parsed = JSON.parse(raw) as { cupsSold?: unknown; earnings?: unknown };
+    return {
+      cupsSold: typeof parsed.cupsSold === "number" && parsed.cupsSold >= 0 ? Math.floor(parsed.cupsSold) : 0,
+      earnings: typeof parsed.earnings === "number" && parsed.earnings >= 0 ? Math.floor(parsed.earnings) : 0,
+    };
+  } catch {
+    return { cupsSold: 0, earnings: 0 };
+  }
+}
+
 export function ChaiTapri() {
-  const [state, setState] = useState(() => placePan(createChaiState()));
-  const [muted, setMuted] = useState(false);
+  const [state, setState] = useState(() => {
+    const base = placePan(createChaiState());
+    const saved = loadChaiRecord();
+    return { ...base, cupsSold: saved.cupsSold, earnings: saved.earnings };
+  });
+  const { muted, toggleMute } = usePlayZoneMute();
   const [drag, setDrag] = useState<DragState | null>(null);
   const [activePour, setActivePour] = useState<{
     meta: IngredientMeta;
@@ -456,6 +477,11 @@ export function ChaiTapri() {
       const next = serveChai(prev);
       if (next.phase === "served" && prev.phase !== "served") {
         soundRef.current?.play("clink");
+        try {
+          window.localStorage.setItem(CHAI_STORAGE_KEY, JSON.stringify({ cupsSold: next.cupsSold, earnings: next.earnings }));
+        } catch {
+          // Ignore storage errors
+        }
         const earnedDiff = next.earnings - prev.earnings;
         setPaidToast({ amount: `+₹${earnedDiff}`, key: Date.now() });
         schedule(() => {
@@ -540,7 +566,7 @@ export function ChaiTapri() {
             className="arcade-button"
             aria-label={muted ? "Unmute chai sounds" : "Mute chai sounds"}
             aria-pressed={muted}
-            onClick={() => setMuted((m) => !m)}
+            onClick={toggleMute}
           >
             {muted ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
           </button>

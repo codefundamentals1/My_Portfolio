@@ -1,0 +1,101 @@
+.garden-stage {
+  background: radial-gradient(ellipse at 50% 25%, #233322 0%, #111510 82%);
+}
+
+.garden-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 2vmin, 16px);
+  width: min(100cqw, 100cqh, 430px);
+  padding: clamp(10px, 2.2vmin, 18px);
+  border: 1px solid #3c4d35;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #273824 0%, #1c281a 100%);
+  box-shadow: inset 0 1px 0 rgba(215, 246, 143, 0.14);
+}
+
+.garden-hole {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid #493827;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 74% 30% at 50% 84%, #150e08 0%, #2a1d11 58%, transparent 60%),
+    linear-gradient(180deg, #57402a 0%, #3d2c1b 100%);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.garden-hole:active {
+  transform: scale(0.97);
+}
+
+.garden-critter {
+  position: absolute;
+  left: 50%;
+  bottom: -78%;
+  width: 78%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  transition: bottom 120ms cubic-bezier(0.22, 1, 0.36, 1), transform 100ms ease;
+  pointer-events: none;
+}
+
+.garden-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.garden-hole[data-up="true"] .garden-critter {
+  bottom: 12%;
+}
+
+.garden-hole[data-kind="gold"][data-up="true"] .garden-critter {
+  filter: drop-shadow(0 0 10px rgba(252, 211, 77, 0.72));
+}
+
+.garden-hole[data-bonked="true"] .garden-critter {
+  transform: translateX(-50%) scale(0.76) rotate(11deg);
+}
+
+.garden-rim {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 4%;
+  height: 14%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #3c2919 0%, #1d140c 100%);
+  pointer-events: none;
+}
+
+.garden-pop-score {
+  position: absolute;
+  left: 50%;
+  top: 28%;
+  z-index: 3;
+  transform: translateX(-50%);
+  color: #d7f68f;
+  font: 800 1.25rem/1 ui-monospace, monospace;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+  pointer-events: none;
+  animation: garden-float-up 600ms ease-out forwards;
+}
+
+.garden-pop-score.is-bad {
+  color: #fb7185;
+}
+
+@keyframes garden-float-up {
+  from { opacity: 1; transform: translate(-50%, 0); }
+  to { opacity: 0; transform: translate(-50%, -26px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .garden-critter { transition: none; }
+  .garden-pop-score { animation: none; }
+}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight, Check, Copy, Pause, Play, RotateCcw, Send, X } from "lucide-react";
 import { ease } from "@/components/motion/presets";
@@ -89,21 +89,27 @@ function surfaceToBodyY(surfaceY: number) {
   return surfaceY - getSizes().perch * TALON_OFFSET_RATIO;
 }
 
+function isMobileOrTouch() {
+  return window.innerWidth < 640 || window.matchMedia("(pointer: coarse)").matches;
+}
+
 function getDrawerLayout() {
   const w = window.innerWidth;
   const h = window.innerHeight;
   const compact = w < 640;
-  const margin = compact ? 12 : 20;
-  const width = compact ? w - margin * 2 : Math.min(384, w - margin * 2);
-  const height = Math.min(compact ? 430 : 480, Math.max(290, h - margin - 116));
-  const left = compact ? margin : w - margin - width;
+  const margin = compact ? 10 : 20;
+  const width = compact ? Math.min(312, w - margin * 2) : Math.min(384, w - margin * 2);
+  const height = compact
+    ? Math.min(320, Math.max(230, h - 148))
+    : Math.min(480, Math.max(290, h - margin - 116));
+  const left = compact ? Math.round(w - margin - width) : w - margin - width;
   const top = h - margin - height;
   return {
     left,
     top,
     width,
     height,
-    perchX: left + width - (compact ? 64 : 74),
+    perchX: left + width - (compact ? 54 : 74),
     perchY: top + 2,
   };
 }
@@ -159,7 +165,7 @@ export const TiaAssistant = ({ introActive = false }: { introActive?: boolean } 
       ? [{
         id: 1,
         role: "kaira",
-        text: `Welcome back, ${saved}! Ask me anything about Anish — his experience, projects, skills, contact links, or the 5 games in his Play Zone!`,
+        text: `Welcome back, ${saved}! Ask me anything about Anish — his experience, projects, skills, contact links, or the 15 games in his Play Zone!`,
         suggestions: welcomeReply.suggestions,
       }]
       : [initialMessage];
@@ -225,6 +231,7 @@ export const TiaAssistant = ({ introActive = false }: { introActive?: boolean } 
   const botRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const bubbleRef = useRef<HTMLDivElement>(null);
 
   const perchKeyRef = useRef<string | null>(perchKey);
   const actionRef = useRef<FalconAction>(action);
@@ -311,6 +318,7 @@ export const TiaAssistant = ({ introActive = false }: { introActive?: boolean } 
     const now = performance.now();
     if (!force && now - lastBubbleAt.current < 10_000) return;
     lastBubbleAt.current = now;
+    setAnchorSnapshot({ x: motionRef.current.x, y: motionRef.current.y });
     setBubble(thought);
     window.clearTimeout(bubbleTimer.current);
     bubbleTimer.current = window.setTimeout(() => setBubble(null), duration);
@@ -772,14 +780,16 @@ export const TiaAssistant = ({ introActive = false }: { introActive?: boolean } 
     setFirefly(null);
     window.clearTimeout(scrollStopTimer.current);
     flyToDrawer();
-    const focusTimer = window.setTimeout(() => inputRef.current?.focus(), 100);
+    const focusTimer = isMobileOrTouch()
+      ? undefined
+      : window.setTimeout(() => inputRef.current?.focus(), 100);
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       closePanel();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
-      window.clearTimeout(focusTimer);
+      if (focusTimer !== undefined) window.clearTimeout(focusTimer);
       window.removeEventListener("keydown", onKeyDown);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -829,7 +839,7 @@ export const TiaAssistant = ({ introActive = false }: { introActive?: boolean } 
         }
         : { ...initialMessage, id: nextId.current++ },
     ]);
-    inputRef.current?.focus();
+    if (!isMobileOrTouch()) inputRef.current?.focus();
   };
 
   const runFalconCommand = (command: FalconCommand) => {
@@ -954,7 +964,7 @@ export const TiaAssistant = ({ introActive = false }: { introActive?: boolean } 
     const prefix = visitorName ? `${visitorName}, ` : "";
     const lines = [
       `*ruffles feathers happily* Kree! Thanks for the pets${visitorName ? `, ${visitorName}` : ""}!`,
-      `*soft cheerful chirp* ${prefix}ask me about QueueCTL, ENTNT, or the 5 Play Zone games!`,
+      `*soft cheerful chirp* ${prefix}ask me about QueueCTL, ENTNT, or the 15 Play Zone games!`,
       `*smooths wing feathers* That feels lovely! What else about Anish?`,
     ];
     setPetCount((count) => count + 1);
@@ -1054,9 +1064,25 @@ export const TiaAssistant = ({ introActive = false }: { introActive?: boolean } 
   const rightTwig = getRightTwigPerch();
   const drawer = getDrawerLayout();
 
-  const bubbleBeside = anchorSnapshot.y < 145 && anchorSnapshot.x < viewport.w * 0.65;
+  const bubbleBeside = !compact && anchorSnapshot.y < 145 && anchorSnapshot.x < viewport.w * 0.65;
   const bubbleBelow = !bubbleBeside && anchorSnapshot.y < 145;
-  const bubbleAlign = bubbleBeside ? "is-beside" : anchorSnapshot.x > viewport.w * 0.68 ? "is-right" : anchorSnapshot.x < viewport.w * 0.32 ? "is-left" : "";
+  const bubbleAlign = bubbleBeside ? "is-beside" : "";
+
+  useLayoutEffect(() => {
+    const el = bubbleRef.current;
+    if (!el || !bubble || bubbleBeside) return;
+    const width = el.offsetWidth;
+    const half = width / 2;
+    const pad = 12;
+    const kairaX = motionRef.current.x;
+    let shift = 0;
+    if (kairaX + half > window.innerWidth - pad) {
+      shift = window.innerWidth - pad - (kairaX + half);
+    } else if (kairaX - half < pad) {
+      shift = pad - (kairaX - half);
+    }
+    el.style.setProperty("--bubble-shift-x", `${shift.toFixed(1)}px`);
+  }, [bubble, anchorSnapshot.x, anchorSnapshot.y, viewport.w, bubbleBeside]);
 
   return (
     <div className="tia-stage" aria-live="off">
@@ -1276,17 +1302,22 @@ export const TiaAssistant = ({ introActive = false }: { introActive?: boolean } 
       <div ref={wrapRef} className="tia-falcon-wrap">
         <AnimatePresence>
           {bubble && !open && action !== "dragged" && (
-            <motion.button
-              type="button"
-              className={`tia-thought ${bubbleAlign} ${bubbleBelow ? "is-below" : ""}`}
-              onClick={() => openChatWithPrompt(bubble.prompt)}
-              initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: bubbleBelow ? -6 : 6, scale: 0.92 }}
-              animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-              exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: bubbleBelow ? -4 : 4, scale: 0.92 }}
-              transition={{ duration: 0.2 }}
+            <div
+              ref={bubbleRef}
+              className={`tia-thought-wrap ${bubbleAlign} ${bubbleBelow ? "is-below" : ""}`}
             >
-              {bubble.text}
-            </motion.button>
+              <motion.button
+                type="button"
+                className={`tia-thought ${bubbleBelow ? "is-below" : ""}`}
+                onClick={() => openChatWithPrompt(bubble.prompt)}
+                initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: bubbleBelow ? -6 : 6, scale: 0.92 }}
+                animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+                exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: bubbleBelow ? -4 : 4, scale: 0.92 }}
+                transition={{ duration: 0.2 }}
+              >
+                {bubble.text}
+              </motion.button>
+            </div>
           )}
         </AnimatePresence>
 

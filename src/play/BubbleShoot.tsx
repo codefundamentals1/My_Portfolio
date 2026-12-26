@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { GameSoundBank } from "./shared/sound";
+import { usePlayZoneMute } from "./shared/mute";
 import {
   BOARD_ROWS,
   BUBBLE_PALETTE,
@@ -70,6 +71,7 @@ export function BubbleShoot() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const soundRef = useRef<GameSoundBank | null>(null);
   const spritesRef = useRef<HTMLCanvasElement[]>([]);
+  const aimingPointerRef = useRef<number | null>(null);
   const saved = useRef(loadBubbleBest());
   const gameRef = useRef<BubbleGameState>(createBubbleState(1, saved.current.bestScore));
   const [hud, setHud] = useState(() => ({
@@ -80,7 +82,7 @@ export function BubbleShoot() {
     status: gameRef.current.status,
     combo: 0,
   }));
-  const [muted, setMuted] = useState(false);
+  const { muted, toggleMute } = usePlayZoneMute();
 
   useEffect(() => {
     const bank = new GameSoundBank({
@@ -335,7 +337,7 @@ export function BubbleShoot() {
             className="arcade-button"
             aria-label={muted ? "Unmute bubble sounds" : "Mute bubble sounds"}
             aria-pressed={muted}
-            onClick={() => setMuted((m) => !m)}
+            onClick={toggleMute}
           >
             {muted ? <VolumeX size={16} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
           </button>
@@ -360,10 +362,32 @@ export function BubbleShoot() {
             tabIndex={0}
             aria-label="Bubble Shoot game board"
             aria-describedby="bubble-help"
-            onPointerMove={aimFromPointer}
+            onPointerMove={(e) => {
+              if (e.pointerType === "mouse" || aimingPointerRef.current === e.pointerId) {
+                aimFromPointer(e);
+              }
+            }}
             onPointerDown={(e) => {
+              if (e.button !== 0 && e.pointerType === "mouse") return;
+              aimingPointerRef.current = e.pointerId;
+              try {
+                e.currentTarget.setPointerCapture(e.pointerId);
+              } catch {
+                // Ignore if pointer capture is unavailable
+              }
+              aimFromPointer(e);
+            }}
+            onPointerUp={(e) => {
+              if (aimingPointerRef.current !== e.pointerId) return;
+              aimingPointerRef.current = null;
               aimFromPointer(e);
               shoot();
+            }}
+            onPointerCancel={() => {
+              aimingPointerRef.current = null;
+            }}
+            onLostPointerCapture={() => {
+              aimingPointerRef.current = null;
             }}
             onKeyDown={handleKeyDown}
           />
@@ -383,7 +407,7 @@ export function BubbleShoot() {
         </div>
 
         <p className="bubble-help" id="bubble-help">
-          Move pointer or touch to aim and tap to shoot. Keyboard: ← → to aim, Space to launch.
+          Drag or move to aim, then release to shoot. Keyboard: ← → to aim, Space to launch.
         </p>
       </div>
     </section>

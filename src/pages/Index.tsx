@@ -28,10 +28,15 @@ const Index = () => {
     if (!assetsReady) return;
     let raf1 = 0;
     let raf2 = 0;
+    const warmFallback = window.setTimeout(() => setPortfolioWarm(true), 600);
     raf1 = window.requestAnimationFrame(() => {
-      raf2 = window.requestAnimationFrame(() => setPortfolioWarm(true));
+      raf2 = window.requestAnimationFrame(() => {
+        window.clearTimeout(warmFallback);
+        setPortfolioWarm(true);
+      });
     });
     return () => {
+      window.clearTimeout(warmFallback);
       window.cancelAnimationFrame(raf1);
       window.cancelAnimationFrame(raf2);
     };

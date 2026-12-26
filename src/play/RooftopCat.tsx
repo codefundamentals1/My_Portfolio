@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import { CloudRain, Moon, Sun, Volume2, VolumeX } from "lucide-react";
 import { canPetCat, capacity, changeWeather, createRooftopGame, placeFish, rooftopDeadline, roofs, shelter, startPetting, stopPetting, tickRooftop, wakeCat, type RooftopGame, type Weather } from "./rooftopGame";
 import { RooftopAtmosphere } from "./RooftopAtmosphere";
+import { usePlayZoneMute } from "./shared/mute";
 import "./rooftop-cat.css";
 
 const weatherOptions = [
@@ -33,7 +34,7 @@ function catStatus({ activity, fullness, fish, weather, position }: RooftopGame)
 export function RooftopCat() {
   const [game, setGame] = useState(createRooftopGame);
   const [gesture, setGesture] = useState<"groom" | "stretch">();
-  const [muted, setMuted] = useState(false);
+  const { muted, toggleMute: toggleGlobalMute } = usePlayZoneMute();
   const catRef = useRef<HTMLButtonElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
   const rainAudio = useRef<HTMLAudioElement>(null);
@@ -143,9 +144,8 @@ export function RooftopCat() {
     else rainAudio.current?.pause();
   }
 
-  function toggleMute() {
-    setMuted(!muted);
-    if (!muted) {
+  useEffect(() => {
+    if (muted) {
       rainAudio.current?.pause();
       meowAudio.current?.pause();
       purrAudio.current?.pause();
@@ -154,6 +154,10 @@ export function RooftopCat() {
     } else if (petting) {
       void purrAudio.current?.play().catch(() => {});
     }
+  }, [muted, weather, petting]);
+
+  function toggleMute() {
+    toggleGlobalMute();
   }
 
   function beginPetting(hold: number | "keyboard") {

@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { advance, createRound, cut, paintFruit, roundSeconds, type Point } from "./fruitGame";
+import { loadBestScore, saveBestScore } from "./shared/arcade";
+import { usePlayZoneMute } from "./shared/mute";
+
+const BEST_KEY = "pz-best-fruit";
 
 export function FruitSlice() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -8,9 +12,13 @@ export function FruitSlice() {
   const lastCut = useRef(-Infinity);
   const audioContext = useRef<AudioContext | null>(null);
   const sliceSound = useRef<AudioBuffer | null>(null);
+  const { muted } = usePlayZoneMute();
+  const mutedRef = useRef(muted);
+  mutedRef.current = muted;
   const [phase, setPhase] = useState<"ready" | "playing" | "finished">("ready");
   const [clock, setClock] = useState(roundSeconds);
   const [score, setScore] = useState(0);
+  const [best, setBest] = useState(() => loadBestScore(BEST_KEY));
 
   useEffect(() => () => {
     void audioContext.current?.close().catch(() => undefined);
@@ -51,6 +59,13 @@ export function FruitSlice() {
       if (!remaining) {
         pointer.current = null;
         context.clearRect(0, 0, width, height);
+        setBest((prev) => {
+          if (game.score > prev) {
+            saveBestScore(BEST_KEY, game.score);
+            return game.score;
+          }
+          return prev;
+        });
         setPhase("finished");
         return;
       }
@@ -92,7 +107,7 @@ export function FruitSlice() {
     const previousScore = game.score;
     cut(game, from, to, bounds.width, bounds.height);
     const context = audioContext.current;
-    if (game.score > previousScore && context?.state === "running" && sliceSound.current) {
+    if (!mutedRef.current && game.score > previousScore && context?.state === "running" && sliceSound.current) {
       const sound = context.createBufferSource();
       sound.buffer = sliceSound.current;
       sound.connect(context.destination);
@@ -152,6 +167,7 @@ export function FruitSlice() {
       <div className="fruit-game">
         <dl className="fruit-scoreboard">
           <div><dt>Fruit sliced</dt><dd>{score}</dd></div>
+          <div><dt>Best</dt><dd>{best}</dd></div>
           <div><dt>Time left</dt><dd>{clock}s</dd></div>
         </dl>
         <div className="fruit-field" data-playing={phase === "playing"}>
@@ -170,7 +186,10 @@ export function FruitSlice() {
           {phase !== "playing" && (
             <div className="fruit-overlay">
               {phase === "ready" ? <span className="fruit-mark" aria-hidden="true">🍊</span> : (
-                <p role="status">Time’s up! You sliced {score} {score === 1 ? "fruit" : "fruits"}.</p>
+                <p role="status">
+                  Time’s up! You sliced {score} {score === 1 ? "fruit" : "fruits"}.
+                  {score > 0 && score >= best ? " New best!" : ` Best: ${best}.`}
+                </p>
               )}
               <button type="button" className="arcade-button primary" onClick={start}>
                 {phase === "ready" ? "Start slicing" : "Play again"}

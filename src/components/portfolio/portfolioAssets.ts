@@ -32,15 +32,29 @@ export const stickers = [
 
 const portraitPreloads = new Map<string, Promise<HTMLImageElement | null>>();
 
-export async function loadPortfolioImage(src: string): Promise<HTMLImageElement | null> {
-  const image = new Image();
-  image.src = src;
-  try {
-    await image.decode();
-    return image;
-  } catch {
-    return null;
-  }
+export function loadPortfolioImage(src: string, timeoutMs = 4000): Promise<HTMLImageElement | null> {
+  return new Promise((resolve) => {
+    const image = new Image();
+    let settled = false;
+    const finish = (result: HTMLImageElement | null) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      image.onload = null;
+      image.onerror = null;
+      resolve(result);
+    };
+    const timer = window.setTimeout(() => finish(null), timeoutMs);
+    image.onload = () => {
+      if (typeof image.decode === "function") {
+        image.decode().then(() => finish(image)).catch(() => finish(image));
+      } else {
+        finish(image);
+      }
+    };
+    image.onerror = () => finish(null);
+    image.src = src;
+  });
 }
 
 export function preloadPortrait(src: string) {

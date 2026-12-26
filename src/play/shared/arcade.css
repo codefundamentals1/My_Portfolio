@@ -1,0 +1,223 @@
+.arcade-cabinet {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border: 1px solid var(--arcade-border);
+  border-radius: 16px;
+  background: var(--arcade-panel);
+}
+
+.arcade-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  margin: 0;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--arcade-border);
+  background: #141620;
+}
+
+.arcade-hud > div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.arcade-hud dt {
+  color: var(--arcade-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.arcade-hud dd {
+  margin: 0;
+  color: var(--arcade-accent);
+  font: 700 0.96rem/1.2 ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.arcade-hud dd.is-gold { color: #fcd34d; }
+.arcade-hud dd.is-life { color: #fb7185; }
+.arcade-hud dd.is-cyan { color: #7dd3fc; }
+.arcade-hud dd.is-low { color: #fb7185; animation: arcade-blink 0.9s infinite; }
+@keyframes arcade-blink { 50% { opacity: 0.35; } }
+
+.arcade-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 8px;
+  overflow: hidden;
+  container-type: size;
+  background: radial-gradient(ellipse at 50% 30%, #1d2030 0%, #0d0e15 80%);
+}
+
+.arcade-canvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border: 1px solid #303448;
+  border-radius: 12px;
+  background: #090b12;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.arcade-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+  background: rgba(11, 13, 20, 0.78);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.arcade-overlay h2 {
+  margin: 0;
+  color: var(--arcade-ink);
+  font-size: clamp(1.3rem, 3.6vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.arcade-overlay p {
+  margin: 0;
+  max-width: 34ch;
+  color: #c6c9d9;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.arcade-overlay .arcade-best-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid rgba(252, 211, 77, 0.45);
+  border-radius: 999px;
+  color: #fcd34d;
+  background: rgba(252, 211, 77, 0.12);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.arcade-medal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 750;
+  border: 1px solid currentColor;
+}
+
+.arcade-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--arcade-border);
+  background: #13151d;
+}
+
+.arcade-help {
+  margin: 0;
+  color: var(--arcade-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.arcade-touch-pad {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.arcade-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 46px);
+  grid-template-rows: repeat(2, 42px);
+  gap: 5px;
+}
+
+.arcade-pad-btn {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #3c4052;
+  border-radius: 10px;
+  color: var(--arcade-ink);
+  background: #202330;
+  font-size: 0.84rem;
+  font-weight: 700;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.arcade-pad-btn:active {
+  background: var(--arcade-accent);
+  border-color: var(--arcade-accent);
+  color: #161b0b;
+}
+
+.arcade-pad-btn.is-fire {
+  border-color: #7e444e;
+  background: #302027;
+  color: #ffb8c2;
+}
+
+.arcade-pad-btn.is-fire:active {
+  background: #fb7185;
+  border-color: #fb7185;
+  color: #1a0c10;
+}
+
+.arcade-dpad .arcade-pad-btn {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+}
+
+.arcade-dpad .up { grid-column: 2; grid-row: 1; }
+.arcade-dpad .left { grid-column: 1; grid-row: 2; }
+.arcade-dpad .down { grid-column: 2; grid-row: 2; }
+.arcade-dpad .right { grid-column: 3; grid-row: 2; }
+
+.arcade-actions { gap: 8px; }
+
+/* Show compact touch controls only on touch/narrow viewports */
+.arcade-touch-only { display: none; }
+@media (pointer: coarse), (max-width: 720px) {
+  .arcade-touch-only { display: flex; }
+  .arcade-dpad.arcade-touch-only { display: grid; }
+  .arcade-hud { padding: 6px 10px; gap: 5px 10px; }
+  .arcade-stage { padding: 4px; }
+  .arcade-footer { justify-content: center; padding: 6px 8px; }
+  .arcade-kb-hint { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arcade-hud dd.is-low { animation: none; }
+}

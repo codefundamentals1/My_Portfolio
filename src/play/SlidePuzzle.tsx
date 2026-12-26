@@ -2,8 +2,10 @@ import { useRef, useState, type CSSProperties, type KeyboardEvent } from "react"
 import { CircleCheck, Shuffle } from "lucide-react";
 import { faces } from "@/components/portfolio/portfolioAssets";
 import { adjacentTiles, isDirection, isSolved, neighbor, shuffleBoard, slide, type PuzzleSize } from "./slideGame";
+import { loadBestScore, saveBestScore } from "./shared/arcade";
 
 const sizes: PuzzleSize[] = [3, 4];
+const bestKey = (size: PuzzleSize) => `pz-best-puzzle-${size}`;
 
 function newRound(size: PuzzleSize) {
   return { size, board: shuffleBoard(size), moves: 0 };
@@ -18,6 +20,10 @@ function photoPosition(tile: number, size: PuzzleSize) {
 
 export function SlidePuzzle() {
   const [round, setRound] = useState(() => newRound(3));
+  const [bests, setBests] = useState<Record<PuzzleSize, number>>(() => ({
+    3: loadBestScore(bestKey(3)),
+    4: loadBestScore(bestKey(4)),
+  }));
   const boardRef = useRef<HTMLDivElement>(null);
   const { board, size, moves } = round;
   const solved = isSolved(board);
@@ -27,7 +33,19 @@ export function SlidePuzzle() {
     setRound((current) => {
       if (isSolved(current.board)) return current;
       const next = slide(current.board, index, current.size);
-      return next === current.board ? current : { ...current, board: next, moves: current.moves + 1 };
+      if (next === current.board) return current;
+      const nextMoves = current.moves + 1;
+      if (isSolved(next)) {
+        setBests((prev) => {
+          const oldBest = prev[current.size];
+          if (oldBest === 0 || nextMoves < oldBest) {
+            saveBestScore(bestKey(current.size), nextMoves);
+            return { ...prev, [current.size]: nextMoves };
+          }
+          return prev;
+        });
+      }
+      return { ...current, board: next, moves: nextMoves };
     });
   }
 
@@ -107,7 +125,10 @@ export function SlidePuzzle() {
               ))}
             </div>
           </fieldset>
-          <dl className="puzzle-score"><dt>Moves</dt><dd>{moves}</dd></dl>
+          <dl className="puzzle-score">
+            <div><dt>Moves</dt><dd>{moves}</dd></div>
+            <div><dt>Best</dt><dd>{bests[size] > 0 ? bests[size] : "—"}</dd></div>
+          </dl>
           <button type="button" className="arcade-button primary" onClick={() => setRound(newRound(size))}>
             <Shuffle size={16} aria-hidden="true" /> New puzzle
           </button>

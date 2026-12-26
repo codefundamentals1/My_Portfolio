@@ -80,7 +80,7 @@ export const starterPrompts = [
 ];
 
 export const welcomeReply: TiaReply = {
-  text: "Hi! I'm Kaira, Anish's falcon guide. What's your name? Ask me about Anish's work, projects, tech stack, or the 5 Play Zone games — or try \"Quiz me!\", \"Tell me a joke\", or \"Do a dive!\"",
+  text: "Hi! I'm Kaira, Anish's falcon guide. What's your name? Ask me about Anish's work, projects, tech stack, or the 15 Play Zone games — or try \"Quiz me!\", \"Tell me a joke\", or \"Do a dive!\"",
   mood: "happy",
   suggestions: starterPrompts,
 };
@@ -162,9 +162,9 @@ const playZoneGameGuides: GameGuide[] = [
   {
     id: "slide-puzzle",
     title: "Slide Puzzle",
-    summary: "3×3 and 4×4 sliding portrait puzzle",
+    summary: "3×3 and 4×4 sliding portrait puzzle with saved best moves",
     details:
-      "Reassemble Anish's portrait tile by tile with a reference photo and move counter. Every shuffle is generated from legal moves, so every board is guaranteed solvable.",
+      "Reassemble Anish's portrait tile by tile with a reference photo, move counter, and browser-saved fewest-moves record per board size. Every shuffle is generated from legal moves, so every board is guaranteed solvable.",
     controls: "Click adjacent tiles or use arrow keys to slide tiles into the empty slot.",
     keywords: ["slide", "puzzle", "tile", "tiles", "3x3", "4x4", "shuffle"],
     phrases: ["slide puzzle", "portrait puzzle"],
@@ -172,11 +172,11 @@ const playZoneGameGuides: GameGuide[] = [
   {
     id: "fruit-slice",
     title: "Fruit Slice",
-    summary: "30-second canvas slicing game",
+    summary: "30-second canvas slicing game with saved best score",
     details:
-      "Fast-paced 30-second arcade slicing built on HTML5 Canvas with glowing drag trails and Web Audio slice sound effects.",
+      "Fast-paced 30-second arcade slicing built on HTML5 Canvas with glowing drag trails, Web Audio slice sound effects, and a saved high score.",
     controls: "Swipe/drag with your pointer or mouse to slice flying fruit before the 30-second clock hits zero.",
-    keywords: ["fruit", "slice", "slicing", "arcade", "canvas"],
+    keywords: ["fruit", "slice", "slicing", "canvas"],
     phrases: ["fruit slice", "slice game"],
   },
   {
@@ -184,7 +184,7 @@ const playZoneGameGuides: GameGuide[] = [
     title: "Pizza Machine",
     summary: "Interactive oven, conveyor & customer queue simulator",
     details:
-      "Run a playful mini pizzeria: load dough into the oven, pull the lever for sauce, cheese & pepperoni, bake, and press the green button to serve waiting customers (who get impatient and drop remarks like \"I'm starving.\"). Tracks sales and earnings with a mute toggle.",
+      "Run a playful mini pizzeria: load dough into the oven, pull the lever for sauce, cheese & pepperoni, bake, and press the green button to serve waiting customers (who get impatient and drop remarks like \"I'm starving.\"). Persists pizzas sold and earnings in your browser!",
     controls: "Click the dough → pull the lever → wait for baking → press the green button to sell.",
     keywords: ["pizza", "machine", "oven", "conveyor", "bakery", "dough", "pepperoni", "customer"],
     phrases: ["pizza machine", "pizza game", "bakery game"],
@@ -194,10 +194,110 @@ const playZoneGameGuides: GameGuide[] = [
     title: "Rooftop Cat",
     summary: "Cozy rooftop weather, feeding & petting scene",
     details:
-      "Switch between Sunny, Night, and Rain weather (in the rain, she walks under shelter to stay dry!). Leave fish on the roofs, watch her fullness and nap cycle, wake her with a meow, and hold to pet her with purring audio. Includes a mute toggle.",
+      "Switch between Sunny, Night, and Rain weather (in the rain, she walks under shelter to stay dry!). Leave fish on the roofs, watch her fullness and nap cycle, wake her with a meow, and hold to pet her with purring audio. Syncs with Play Zone's global mute.",
     controls: "Tap a roof to drop a fish, tap the cat to wake her, hold to pet, and toggle Sunny/Night/Rain.",
     keywords: ["rooftop", "cat", "meow", "purr", "fish", "rain", "weather", "shelter"],
     phrases: ["rooftop cat", "cat game"],
+  },
+  {
+    id: "chai-tapri",
+    title: "Chai Tapri",
+    summary: "Sunset roadside Indian chai stall brewing game",
+    details:
+      "Brew Regular, Adrak (ginger), or Masala chai for arriving customers: add water, milk, tea, sugar, and spices, light the burner, simmer to a rich boil without overflowing, strain into glass or kulhad, and serve! Saves cups sold and earnings in your browser.",
+    controls: "Click or drag ingredients into the saucepan, toggle the burner, strain into the requested cup, and serve.",
+    keywords: ["chai", "tapri", "tea", "masala", "adrak", "ginger", "kulhad", "stall"],
+    phrases: ["chai tapri", "chai game", "tea stall"],
+  },
+  {
+    id: "bubble-shoot",
+    title: "Bubble Shoot",
+    summary: "Bank-shot bubble matcher with levels & high score",
+    details:
+      "Aim off the side walls to match 3 or more colored bubbles and drop detached clusters for big combo points. Drag or move to aim accurately, then release to fire! Saves best score and highest level locally.",
+    controls: "Drag or move pointer to aim, release to shoot (or ← → to aim and Space to fire).",
+    keywords: ["bubble", "shoot", "shooter", "match", "bank"],
+    phrases: ["bubble shoot", "bubble shooter", "bubble game"],
+  },
+  {
+    id: "lily-leap",
+    title: "Lily Leap",
+    summary: "Nocturnal pond & road crossing (Frogger-inspired)",
+    details:
+      "Hop across neon avenue headlights and drifting cedar river rafts to fill all 5 lotus pads. Catch bonus fireflies (+30) when they land on open pads! Saves your best score.",
+    controls: "Arrows / WASD to hop, swipe on the board, or use the mobile D-pad.",
+    keywords: ["lily", "leap", "frog", "frogger", "pond", "lotus", "raft"],
+    phrases: ["lily leap", "frogger"],
+  },
+  {
+    id: "maze-munch",
+    title: "Maze Munch",
+    summary: "Circuit maze orb chaser (Pac-Man-inspired)",
+    details:
+      "Clear glowing orbs across a neon blueprint circuit maze while dodging 3 smart chasing bots. Grab power orbs to turn the tables and scoop center starfruits (+150). Saves your best score!",
+    controls: "Arrows / WASD to steer, P to pause, swipe on the maze, or use the mobile D-pad.",
+    keywords: ["maze", "munch", "pacman", "pac-man", "ghost", "ghosts", "orb", "orbs"],
+    phrases: ["maze munch", "pac man", "pacman"],
+  },
+  {
+    id: "drift-rock",
+    title: "Drift Rock",
+    summary: "Vector radar-HUD space shooter (Asteroids-inspired)",
+    details:
+      "Navigate zero-brake inertia physics, split cratered asteroids (Large 20 / Medium 50 / Small 100), and snatch bonus gold salvage crystals (+150). Saves your high score!",
+    controls: "← → rotate, ↑ thrust, Space fire, P pause — plus touch buttons on mobile.",
+    keywords: ["drift", "rock", "asteroid", "asteroids", "ship", "radar", "crystal"],
+    phrases: ["drift rock", "asteroids"],
+  },
+  {
+    id: "night-lane",
+    title: "Night Lane",
+    summary: "Midnight 4-lane expressway racer with near-miss bonuses",
+    details:
+      "Weave through glowing traffic on a wet midnight highway! Close passes earn +25 near-miss bonuses as speed climbs, with saved high scores.",
+    controls: "← → or A/D to switch lanes; tap the left or right side on touch.",
+    keywords: ["night", "lane", "racer", "racing", "car", "traffic", "highway"],
+    phrases: ["night lane", "lane racer", "racing game", "car game"],
+  },
+  {
+    id: "metro-hop",
+    title: "Metro Hop",
+    summary: "Endless city street & metro rail hopper (Road Hopper-inspired)",
+    details:
+      "Guide a courier duck across rush-hour lanes and flashing metro train crossings while picking up bonus coins (+3). Keep moving before the camera catches up! Saves your best score.",
+    controls: "Arrows / WASD, tap forward / swipe on the board, or use the mobile D-pad.",
+    keywords: ["metro", "hop", "hopper", "road", "train", "duck", "crossing"],
+    phrases: ["metro hop", "road hopper", "realhopper", "crossy"],
+  },
+  {
+    id: "sky-glide",
+    title: "Sky Glide",
+    summary: "Twilight rooftop flyer with wing badges (Flappy Bird-inspired)",
+    details:
+      "Soar between rooftop vent pipes with a lime-scarf sparrow against a moonlit skyline. Earn Bronze Glide, Silver Feather, Gold Wing, or Rooftop Ace badges! Saves your high score.",
+    controls: "Tap, click, or press Space / ↑ to flap.",
+    keywords: ["sky", "glide", "flappy", "bird", "pipes", "sparrow", "flyer"],
+    phrases: ["sky glide", "flappy bird", "flappy"],
+  },
+  {
+    id: "star-defense",
+    title: "Star Defense",
+    summary: "Vector alien wave shooter with shields (Space Invaders-inspired)",
+    details:
+      "Protect four destructible energy bunkers from marching alien saucers, crab drones, and squid scouts. Snipe the red command UFO for +100–250 bonus points! Saves your best score.",
+    controls: "← → or A/D to move, Space to fire, P pause — plus touch controls on mobile.",
+    keywords: ["star", "defense", "space", "invader", "invaders", "alien", "ufo", "shield"],
+    phrases: ["star defense", "space invader", "space invaders"],
+  },
+  {
+    id: "garden-pop",
+    title: "Garden Pop",
+    summary: "30-second illustrated gopher bonker (Whack-a-Mole-inspired)",
+    details:
+      "Bonk popping SVG gophers (+1) and golden crown gophers (+3) while dodging spark bombs (−3). Chain hits for up to a ×4 combo multiplier with saved best scores!",
+    controls: "Tap/click burrows fast, or use number keys 1–9 on desktop.",
+    keywords: ["garden", "pop", "whack", "mole", "gopher", "bomb", "combo"],
+    phrases: ["garden pop", "whack a mole", "whack-a-mole", "mole game"],
   },
 ];
 
@@ -262,9 +362,9 @@ const QUIZ_QUESTIONS: QuizQuestion[] = [
   },
   {
     prompt: "How many interactive games are tucked inside Anish's Play Zone?",
-    options: ["3 games", "5 games", "8 games"],
-    correctIndex: 1,
-    explanation: "Five! Avatar Studio, Slide Puzzle, Fruit Slice, Pizza Machine, and Rooftop Cat.",
+    options: ["5 games", "10 games", "15 games"],
+    correctIndex: 2,
+    explanation: "Fifteen! The 5 originals (Avatar Studio, Slide Puzzle, Fruit Slice, Pizza Machine, Rooftop Cat), plus Chai Tapri, Bubble Shoot, and 8 arcade remakes (Lily Leap, Maze Munch, Drift Rock, Night Lane, Metro Hop, Sky Glide, Star Defense, and Garden Pop)!",
   },
   {
     prompt: "Which of Anish's projects currently has a live deployed URL you can try right now?",
@@ -825,7 +925,7 @@ const knowledgeEntries: KnowledgeEntry[] = [
     phrases: ["what can you do", "how to use", "things to ask", "show commands"],
     weight: 1.6,
     reply: () => ({
-      text: "Here's what we can do together:\n• Ask about Anish: bio, ENTNT/MLSA/Velocity, skills, education, certs, or a 30-second recruiter summary\n• Ask about any of his 6 projects (or by tech like \"projects using React\")\n• Explore all 5 Play Zone games (controls + secrets!)\n• Play with me: \"Quiz me!\", \"Tell me a joke\", \"Flip a coin\", \"Roll a dice\", \"Rock Paper Scissors\"\n• Falcon tricks: \"Fly around!\", \"Do a dive!\", \"Preen yourself\", \"Take a nap\"",
+      text: "Here's what we can do together:\n• Ask about Anish: bio, ENTNT/MLSA/Velocity, skills, education, certs, or a 30-second recruiter summary\n• Ask about any of his 6 projects (or by tech like \"projects using React\")\n• Explore all 15 Play Zone games (controls, Full View mode, high scores & secrets!)\n• Play with me: \"Quiz me!\", \"Tell me a joke\", \"Flip a coin\", \"Roll a dice\", \"Rock Paper Scissors\"\n• Falcon tricks: \"Fly around!\", \"Do a dive!\", \"Preen yourself\", \"Take a nap\"",
       mood: "happy",
       topic: "help",
       suggestions: ["Recruiter summary", "Quiz me!", "Do a dive!", "Tell me a joke"],
@@ -993,10 +1093,10 @@ const knowledgeEntries: KnowledgeEntry[] = [
   },
   {
     id: "contact",
-    keywords: ["contact", "email", "mail", "reach", "freelance", "connect", "message", "dm", "linkedin", "github", "social", "socials", "links", "link", "available", "opportunity", "opportunities", "collaborate", "collab"],
+    keywords: ["contact", "email", "mail", "reach", "freelance", "connect", "message", "dm", "linkedin", "github", "instagram", "insta", "twitter", "x", "social", "socials", "links", "link", "available", "opportunity", "opportunities", "collaborate", "collab"],
     phrases: ["get in touch", "reach him", "contact him", "email address", "hire him", "how to contact", "work with him", "social links"],
     reply: () => ({
-      text: `You can reach Anish here:\n• Email: ${links.email}\n• LinkedIn: linkedin.com/in/anish-raja-a1b694224\n• GitHub: github.com/codefundamentals1\n\nI'll keep his phone number private, but email or LinkedIn works great!`,
+      text: `You can reach Anish here:\n• Email: ${links.email}\n• LinkedIn: linkedin.com/in/anish-raja-a1b694224\n• GitHub: github.com/codefundamentals1\n• Instagram: @anishtagraam\n• X / Twitter: @anishr888999\n\nI'll keep his phone number private, but email or LinkedIn works great!`,
       mood: "happy",
       topic: "contact",
       actions: [
@@ -1004,6 +1104,8 @@ const knowledgeEntries: KnowledgeEntry[] = [
         { label: "Copy email", copyEmail: true },
         { label: "LinkedIn", href: LINKEDIN_URL, external: true },
         { label: "GitHub", href: links.github, external: true },
+        { label: "Instagram", href: links.instagram, external: true },
+        { label: "X / Twitter", href: links.twitter, external: true },
       ],
       suggestions: ["Where does he work?", "Recruiter summary"],
     }),
@@ -1013,11 +1115,11 @@ const knowledgeEntries: KnowledgeEntry[] = [
     keywords: ["play", "zone", "playzone", "game", "games", "fun", "interactive", "arcade"],
     phrases: ["play zone", "in the play zone", "play zone games"],
     reply: () => ({
-      text: `This portfolio also has a Play Zone with 5 browser games:\n\n${playZoneGameGuides.map((g) => `• ${g.title} — ${g.summary}`).join("\n")}\n\nAsk me about any game by name for controls & secrets!`,
+      text: `This portfolio also has a Play Zone with 15 browser games — with Full View mode, an All Games grid menu, mobile scroll slider, global mute & saved high scores:\n\n${playZoneGameGuides.map((g) => `• ${g.title} — ${g.summary}`).join("\n")}\n\nAsk me about any game by name for controls & secrets!`,
       mood: "happy",
       topic: "play-zone",
       actions: [{ label: "Enter Play Zone", href: playZoneUrl, external: true }],
-      suggestions: ["Tell me about Avatar Studio", "Tell me about Pizza Machine", "Tell me about Rooftop Cat"],
+      suggestions: ["Tell me about Chai Tapri", "Tell me about Maze Munch", "Tell me about Garden Pop"],
     }),
   },
   {
@@ -1127,7 +1229,7 @@ const knowledgeEntries: KnowledgeEntry[] = [
       const liveProjects = projects.filter((p) => p.live);
       const list = liveProjects.map((p) => `• ${p.title} — ${p.summary}`).join("\n");
       return {
-        text: `You can try this project live right now:\n\n${list}\n\nAnd you can also explore the 5 interactive games in the Play Zone!`,
+        text: `You can try this project live right now:\n\n${list}\n\nAnd you can also explore the 15 interactive games in the Play Zone!`,
         mood: "happy",
         topic: "projects",
         actions: [

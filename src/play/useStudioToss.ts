@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { usePlayZoneMute } from "./shared/mute";
 
 export const ingredients = {
   egg: { label: "Egg", icon: "🥚" },
@@ -18,6 +19,9 @@ export function useStudioToss() {
   const count = useRef(0);
   const timers = useRef(new Set<number>());
   const sound = useRef<SplashSound | null>(null);
+  const { muted } = usePlayZoneMute();
+  const mutedRef = useRef(muted);
+  mutedRef.current = muted;
 
   useEffect(() => {
     const pending = timers.current;
@@ -49,7 +53,7 @@ export function useStudioToss() {
 
   async function playSplash(audio: SplashSound) {
     const clip = await audio.clip;
-    if (!clip || audio.context.state !== "running") return;
+    if (mutedRef.current || !clip || audio.context.state !== "running") return;
     const source = audio.context.createBufferSource();
     const volume = audio.context.createGain();
     source.buffer = clip;

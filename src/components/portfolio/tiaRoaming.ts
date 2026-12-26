@@ -43,7 +43,7 @@ export function getRightTwigPerch(): PerchPoint {
     y: Math.max(255, h - (compact ? 94 : 108)),
     facing: -1,
     onArrive: (name) => name
-      ? { text: `Hi ${name}! Tried Anish's Play Zone yet? It has 5 games!`, prompt: "What's in the Play Zone?" }
+      ? { text: `Hi ${name}! Tried Anish's Play Zone yet? It has 15 games!`, prompt: "What's in the Play Zone?" }
       : { text: "Hi! I'm Kaira, Anish's falcon! What's your name?", askName: true },
   };
 }
@@ -205,7 +205,7 @@ export function getAvailablePerches(): PerchPoint[] {
         y,
         facing: faceTowardCenter(x),
         onArrive: (name) => name
-          ? { text: `Hey ${name}! Want to see Anish's 5 Play Zone games?`, prompt: "What's in the Play Zone?" }
+          ? { text: `Hey ${name}! Want to see Anish's 15 Play Zone games?`, prompt: "What's in the Play Zone?" }
           : { text: "Hi! I'm Kaira — tried Anish's Play Zone yet?", prompt: "What's in the Play Zone?" },
       });
     }
@@ -227,7 +227,7 @@ export function getAvailablePerches(): PerchPoint[] {
         facing: faceTowardCenter(x),
         onArrive: (name) => ({
           text: name
-            ? `${name}, check out the Play Zone — 5 fun browser games!`
+            ? `${name}, check out the Play Zone — 15 fun browser games!`
             : "Try the Play Zone! Rooftop Cat, Pizza Machine & more!",
           prompt: "What's in the Play Zone?",
         }),

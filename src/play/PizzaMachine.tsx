@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { faces } from "@/components/portfolio/portfolioAssets";
+import { usePlayZoneMute } from "./shared/mute";
 import "./pizza.css";
 
 type Phase = "idle" | "feeding" | "loaded" | "topping" | "baking" | "ready" | "selling";
@@ -39,17 +40,36 @@ const customerColors = [
 
 const pizzaRemarks = ["Any idea how long?", "I’m starving."];
 
+const PIZZA_STORAGE_KEY = "pz-record-pizza";
+
+function loadPizzaRecord(): { sold: number; earned: number } {
+  try {
+    const raw = window.localStorage.getItem(PIZZA_STORAGE_KEY);
+    if (!raw) return { sold: 0, earned: 0 };
+    const parsed = JSON.parse(raw) as { sold?: unknown; earned?: unknown };
+    return {
+      sold: typeof parsed.sold === "number" && parsed.sold >= 0 ? Math.floor(parsed.sold) : 0,
+      earned: typeof parsed.earned === "number" && parsed.earned >= 0 ? Math.floor(parsed.earned) : 0,
+    };
+  } catch {
+    return { sold: 0, earned: 0 };
+  }
+}
+
 export function PizzaMachine({ active }: { active: boolean }) {
-  const [muted, setMuted] = useState(false);
-  const [shop, setShop] = useState({
-    phase: "idle" as Phase,
-    sold: 0,
-    earned: 0,
-    payment: 0,
-    lastSale: 0,
-    elapsed: 0,
-    customers: [{ id: 0, arrivedAt: 0 }] as Customer[],
-    departing: null as Customer | null,
+  const { muted, toggleMute: toggleGlobalMute } = usePlayZoneMute();
+  const [shop, setShop] = useState(() => {
+    const saved = loadPizzaRecord();
+    return {
+      phase: "idle" as Phase,
+      sold: saved.sold,
+      earned: saved.earned,
+      payment: 0,
+      lastSale: 0,
+      elapsed: 0,
+      customers: [{ id: 0, arrivedAt: 0 }] as Customer[],
+      departing: null as Customer | null,
+    };
   });
   const { phase, sold, earned, lastSale, elapsed, customers, departing } = shop;
   const prepAudio = useRef<HTMLAudioElement>(null);
@@ -96,11 +116,18 @@ export function PizzaMachine({ active }: { active: boolean }) {
       setShop((current) => {
         if (current.phase !== phase) return current;
         if (phase !== "selling") return { ...current, phase: step.next };
+        const sold = current.sold + 1;
+        const earned = current.earned + current.payment;
+        try {
+          window.localStorage.setItem(PIZZA_STORAGE_KEY, JSON.stringify({ sold, earned }));
+        } catch {
+          // Ignore storage errors
+        }
         return {
           ...current,
           phase: step.next,
-          sold: current.sold + 1,
-          earned: current.earned + current.payment,
+          sold,
+          earned,
           payment: 0,
           lastSale: current.payment,
           customers: current.customers.slice(1),
@@ -125,9 +152,12 @@ export function PizzaMachine({ active }: { active: boolean }) {
     }
   }
 
+  useEffect(() => {
+    if (muted) prepAudio.current?.pause();
+  }, [muted]);
+
   function toggleMute() {
-    if (!muted) prepAudio.current?.pause();
-    setMuted(!muted);
+    toggleGlobalMute();
   }
 
   function sell() {
